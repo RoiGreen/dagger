@@ -2905,12 +2905,11 @@ function injuryPill(p) {
 const ET_DAY = new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit" });
 const etDay = (d) => ET_DAY.format(d);  // YYYY-MM-DD
 const GAMES = (D.sched || []).map(([utc, h, a, pre, id, fin, hs, as]) => { const t = new Date(utc); return { t, h, a, pre, d: etDay(t), id, fin, hs, as }; });
+const shiftDay = (d, days) => new Date(new Date(d + "T12:00:00Z").getTime() + days * 864e5).toISOString().slice(0, 10);
 let TEAM_WEEK = new Map();
 function computeWeek() {
   const now = Date.now(), today = etDay(new Date());
-  const noon = new Date(`${today}T12:00:00Z`);
-  const monday = new Date(noon.getTime() - ((noon.getUTCDay() + 6) % 7) * 864e5);
-  const from = monday.toISOString().slice(0, 10), to = new Date(monday.getTime() + 6 * 864e5).toISOString().slice(0, 10);
+  const { from, to } = weekOf(today);
   TEAM_WEEK = new Map();
   for (const g of GAMES) {
     if (g.d < from || g.d > to) continue;
@@ -2977,7 +2976,7 @@ function renderScoreboard() {
     const days = Math.ceil((new Date(etDay(first.t) + "T12:00:00Z") - new Date(today + "T12:00:00Z")) / 864e5);
     season = tile("OPENING NIGHT", days, `ימים · ${first.t.toLocaleDateString("he-IL", { day: "numeric", month: "numeric", timeZone: "Asia/Jerusalem" })}`);
   } else if (first) {
-    const week = Math.floor((new Date(today + "T12:00:00Z") - new Date(etDay(first.t) + "T12:00:00Z")) / (7 * 864e5)) + 1;
+    const week = weekIdx(today) - weekIdx(etDay(first.t)) + 1;
     season = tile("WEEK", week, "שבוע בעונה");
   } else season = "";
   renderTicker();
@@ -4625,7 +4624,7 @@ const ilParts = () => {
   return { d: `${g("year")}-${g("month")}-${g("day")}`, h: Number(g("hour")) };
 };
 // round k (1, 2, ...) = the k-th fantasy week of the regular season; published the Monday after it
-const roundWeek = (k) => weekOf(shiftDay(weekOf(REG_START).from, 7 * (k - 1)));
+const roundWeek = (k) => weekAt(k - 1);
 function publishedRound() {
   const now = ilParts();
   let k = 0;
@@ -5235,11 +5234,32 @@ const REG_START = (GAMES.filter((g) => !g.pre).map((g) => g.d).sort()[0]) || "99
 // The latest day already in the game logs: a game is "done" once it is there, and "left" until then
 const LOG_END = D.formEnd && D.formEnd >= REG_START ? D.formEnd : "0000";
 function weekOf(day) {
+  // rounds the league stretches over two weeks (the NBA Cup break): one matchup from the first Monday to the second Sunday
+  const LONG_ROUNDS = [["2026-11-30", "2026-12-13"]];
+  const lr = LONG_ROUNDS.find(([a, b]) => day >= a && day <= b);
+  if (lr) return { from: lr[0], to: lr[1] };
   const noon = new Date(`${day}T12:00:00Z`);
   const mon = new Date(noon - ((noon.getUTCDay() + 6) % 7) * 864e5);
   return { from: mon.toISOString().slice(0, 10), to: new Date(mon.getTime() + 6 * 864e5).toISOString().slice(0, 10) };
 }
 // The fantasy week to plan: this one while it still has regular-season games, else the next week with games
+// the round after / before a round, and a round's place counted from the season's first round (round 1 = index 0)
+function nextWeek(w) { return weekOf(shiftDay(w.to, 1)); }
+function prevWeek(w) { return weekOf(shiftDay(w.from, -1)); }
+// (the season's first game day is worked out here: the page's opening tiles ask before REG_START is set)
+function seasonStart() { return GAMES.filter((g) => !g.pre).map((g) => g.d).sort()[0] || "9999"; }
+function weekIdx(day) {
+  let w = weekOf(seasonStart()), i = 0;
+  while (w.to < day && i < 80) { w = nextWeek(w); i++; }
+  while (w.from > day && i > -80) { w = prevWeek(w); i--; }
+  return i;
+}
+function weekAt(i) {
+  let w = weekOf(seasonStart());
+  for (let j = 0; j < i; j++) w = nextWeek(w);
+  for (let j = 0; j > i; j--) w = prevWeek(w);
+  return w;
+}
 function weekRange() {
   let w = weekOf(etDay(new Date()));
   for (let i = 0; i < 30; i++) {
@@ -5475,7 +5495,7 @@ const seasonValue = (p) => (st.fmt === "pts" ? p.F?.g ?? 0 : zOf(p)?.total ?? -9
 function weekDays() {
   if (MU && MU.days) return MU.days;
   const out = [];
-  for (let d = new Date(WEEK.from + "T12:00:00Z"); out.length < 7; d = new Date(d.getTime() + 864e5)) out.push(d.toISOString().slice(0, 10));
+  for (let d = WEEK.from; d <= WEEK.to && out.length < 21; d = shiftDay(d, 1)) out.push(d);
   if (MU) MU.days = out;
   return out;
 }
@@ -5825,12 +5845,11 @@ function muFromIL(team, id) {
 }
 
 // Browsing weeks: offset from the week to plan (0), within the regular season
-const shiftDay = (d, days) => new Date(new Date(d + "T12:00:00Z").getTime() + days * 864e5).toISOString().slice(0, 10);
 const SEASON_DAYS = GAMES.filter((g) => !g.pre).map((g) => g.d).sort();
 function muWeekRange() {
   const base = weekRange(), off = st.muWeekOff || 0;
   if (!off) return base;
-  const w = weekOf(shiftDay(base.from, 7 * off));
+  const w = weekAt(weekIdx(base.from) + off);
   return { ...w, next: false, off };
 }
 // The league's schedule: a round robin (every team meets every other once per round of n-1 weeks), so over 21 weeks
@@ -5878,8 +5897,7 @@ function cycleOrder(c, R) {
 }
 // week number in the season (0 = the week of the first regular-season game)
 function seasonWeek(from) {
-  const first = weekOf(SEASON_DAYS[0] || from).from;
-  return Math.max(0, Math.round((Date.parse(from + "T12:00:00Z") - Date.parse(first + "T12:00:00Z")) / (7 * 864e5)));
+  return Math.max(0, weekIdx(from) - weekIdx(SEASON_DAYS[0] || from));
 }
 // my opponent in a week: a hand pick for that week, else the schedule
 function scheduledOpp(from) {
@@ -5943,7 +5961,8 @@ function renderMatchup() {
   const { from, to } = WEEK;
   const dd = (d) => { const [, m, day] = d.split("-"); return `${Number(day)}.${Number(m)}`; };
   const off = st.muWeekOff || 0, first = SEASON_DAYS[0] || from, last = SEASON_DAYS[SEASON_DAYS.length - 1] || to;
-  $("muWeek").innerHTML = `${!off && WEEK.next ? "השבוע הבא" : "שבוע"} <bdi dir="ltr">${dd(from)}–${dd(to)}</bdi>`;
+  const two = weekDays().length > 7;
+  $("muWeek").innerHTML = `${!off && WEEK.next ? (two ? "המחזור הבא" : "השבוע הבא") : two ? "מחזור כפול" : "שבוע"} <bdi dir="ltr">${dd(from)}–${dd(to)}</bdi>`;
   $("muPrev").disabled = from <= first; $("muNext").disabled = to >= last;
   $("muNow").hidden = !off;
   const maxAdds = st.weekAdds ?? 3;
@@ -6926,7 +6945,7 @@ function muApply() {
   const week = got.week || weekDays()[0];
   const old = st.muActual && st.muActual.week === week ? st.muActual.teams : {};
   st.muActual = { week, ts: Date.now(), teams: { ...old, ...teams } };
-  st.muWeekOff = Math.round((Date.parse(week + "T12:00:00Z") - Date.parse(weekRange().from + "T12:00:00Z")) / (7 * 864e5));
+  st.muWeekOff = weekIdx(week) - weekIdx(weekRange().from);
   // another matchup of the league: shown here, my team's side first when it is in it
   const ts = Object.keys(teams).map(Number);
   let shown = "";
