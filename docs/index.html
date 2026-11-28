@@ -2598,10 +2598,17 @@ function pickupOk(p) {
     (st.rookies === "all" || (st.rookies === "only") === !!p.rookie) &&
     (!st.onlyMoved || hasMoved(p)) &&
     (!st.noHurt || !p.hurt) &&
-    (!st.weekGames.length || st.weekGames.includes(Math.min(weekLeft(p.team26), 5))) &&
+    (!st.weekGames.length || st.weekGames.includes(Math.min(muGamesLeft(p.team26), 5))) &&
     (st.inj === "all" || (st.inj === "only") === !!p.injured) &&
     (!st.roles.length || st.roles.includes(p.role)) &&
     catOk(p);
+}
+// games his team still plays in the matchup's round (the week open there, a two-week round included), from the
+// first day a pickup can play - not the calendar week the tables count
+function muGamesLeft(team) {
+  if (!team || !WEEK) return weekLeft(team);
+  const from = pickupFrom();
+  return GAMES.filter((g) => !g.pre && (g.h === team || g.a === team) && g.d >= from && g.d <= WEEK.to).length;
 }
 function passes(p) {
   const q = st.q.trim().toLowerCase();
