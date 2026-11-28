@@ -50,7 +50,13 @@ def main() -> None:
         if len(lines) > 600:
             LOG.write_text("\n".join(lines[-400:]) + "\n", encoding="utf-8")
     log("start")
-    run("sync", ["git", "pull", "-q", "--rebase", "--autostash"])  # the cloud refreshes injuries during the day
+    # The data files and the built pages are made again by this run: a copy left over from a run that stopped half way
+    # (or a pull that stopped on a conflict over them) is dropped first, so it can never block the pull again.
+    # Hand edits elsewhere (the template, the scripts) are kept by the autostash.
+    subprocess.run(["git", "reset", "-q"], cwd=HERE, env=ENV, creationflags=NO_WINDOW)
+    subprocess.run(["git", "checkout", "-q", "--", "nba_2026_27", "docs", "draft_dashboard.html",
+                    "nba_2025_26/schedule_2026_27.csv"], cwd=HERE, env=ENV, creationflags=NO_WINDOW)
+    run("sync",["git", "pull", "-q", "--rebase", "--autostash"])  # the cloud refreshes injuries during the day
     run("pull data", [PY, "daily_update.py"])
     # ESPN's box score for a game the NBA saved short of its final score (a failure here never stops the update)
     subprocess.run([PY, "boxscores_espn.py"], cwd=HERE, env=ENV, creationflags=NO_WINDOW)
