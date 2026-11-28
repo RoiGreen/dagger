@@ -1838,7 +1838,6 @@ table.box.titab tr.punted td { opacity: .4; }
           </details>
         </div>
         <label class="check"><input type="checkbox" id="noHurt"> ללא שחקנים פצועים</label>
-        <label class="check"><input type="checkbox" id="onlyMoved"> רק שחקנים שעברו קבוצה</label>
         <div class="field">
           <span class="lbl">רוקיז (תחזית)</span>
           <div class="seg" role="group" aria-label="רוקיז">
@@ -7846,7 +7845,8 @@ function syncControls() {
   for (const b of document.querySelectorAll("[data-inj]")) b.setAttribute("aria-pressed", b.dataset.inj === st.inj);
   for (const b of document.querySelectorAll("[data-rk]")) b.setAttribute("aria-pressed", b.dataset.rk === st.rookies);
   fillSort();
-  $("onlyMoved").checked = st.onlyMoved; $("noHurt").checked = st.noHurt;
+  st.onlyMoved = false;  // the "moved teams only" filter left the sidebar: a choice kept from before no longer filters
+  $("noHurt").checked = st.noHurt;
 }
 function update(recompute = true) {
   saveSettings(); syncControls();
@@ -8226,7 +8226,7 @@ $("showSeg").addEventListener("click", (e) => {
   st.show = v === "all" ? [] : [v];
   update(false);
 });
-for (const id of ["onlyMoved", "noHurt"]) $(id).addEventListener("change", (e) => { st[id] = e.target.checked; update(false); });
+for (const id of ["noHurt"]) $(id).addEventListener("change", (e) => { st[id] = e.target.checked; update(false); });
 
 st.availSeasons = st.availSeasons.filter((i) => SEASONS[i] !== D.preseason);  // the preseason is no longer a choice
 if (st.show.length > 1) st.show = st.show.slice(0, 1);  // a saved choice of several groups, from when it was allowed
