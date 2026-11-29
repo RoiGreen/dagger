@@ -496,6 +496,7 @@ table.dboard td.editing { outline: 2px solid var(--accent); outline-offset: -3px
 .recbar ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 2px; font-size: .86rem; color: var(--ink); }
 .recbar li::before { content: "• "; color: var(--rc); font-weight: 800; }
 .recbar .rq { display: inline-block; direction: ltr; }
+.recbar .rcat { margin-inline-end: 14px; }
 .recbar .up { color: var(--pos); font-weight: 700; } .recbar .dn { color: var(--neg); font-weight: 700; }
 .cmpchips .empty { display: block; background: none; color: var(--muted); }
 .cmpside h3 { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
@@ -4620,9 +4621,11 @@ function moveGrade(kind, outL, inL, t, moves) {
     const ch = CATS.filter((c) => !st.punts.has(c.k)).map((c) => ({ l: c.l, r0: B0[`r_${c.k}`], r1: B1[`r_${c.k}`], d: B1[`p_${c.k}`] - B0[`p_${c.k}`] }));
     dRoto = ch.reduce((a, x) => a + x.d, 0);
     const up = ch.filter((x) => x.r1 < x.r0).sort((a, b) => b.d - a.d).slice(0, 3), dn = ch.filter((x) => x.r1 > x.r0).sort((a, b) => a.d - b.d).slice(0, 3);
-    const pl = (x) => `<span class="rq" dir="ltr">${x.l} #${x.r0}→#${x.r1}</span>`;
-    why.push(!up.length && !dn.length ? "המקומות בליגה לא זזים באף קטגוריה"
-      : [up.length ? `<span class="up">עולה</span> ב־${up.map(pl).join(", ")}` : "", dn.length ? `<span class="dn">יורד</span> ב־${dn.map(pl).join(", ")}` : ""].filter(Boolean).join(" · "));
+    const pl = (x) => `<span class="rq rcat" dir="ltr">${x.l} #${x.r0}→#${x.r1}</span>`;
+    // rising and falling each on its own line, the categories spaced apart
+    if (!up.length && !dn.length) why.push("המקומות בליגה לא זזים באף קטגוריה");
+    if (up.length) why.push(`<span class="up">עולה</span> ב־${up.map(pl).join("")}`);
+    if (dn.length) why.push(`<span class="dn">יורד</span> ב־${dn.map(pl).join("")}`);
   }
   let risk = 0;
   for (const p of inL) {
@@ -4637,7 +4640,7 @@ function moveGrade(kind, outL, inL, t, moves) {
   const verdict = g >= 8 ? "מומלץ בחום" : g >= 6.5 ? "מומלץ" : g >= 5 ? "שולי: כדאי רק אם חסרה לך קטגוריה" : g >= 3.5 ? "לא מומלץ" : "ממש לא";
   const rc = g >= 6.5 ? "var(--pos)" : g >= 5 ? "#e0a100" : "var(--neg)";
   return `<div class="recbar" style="--rc:${rc}"><div class="rg">${g % 1 ? g.toFixed(1) : g}<small>מתוך 10</small></div>
-    <div><div class="rv">המלצה: ${verdict}</div><ul>${why.slice(0, 4).map((x) => `<li>${x}</li>`).join("")}</ul></div></div>`;
+    <div><div class="rv">המלצה: ${verdict}</div><ul>${why.slice(0, 5).map((x) => `<li>${x}</li>`).join("")}</ul></div></div>`;
 }
 // A trade, team by team: each team's categories before and after, on the power ranking's numbers.
 // The giving team loses the players given (and the ones released or moved to IL to make room) and gets the ones
