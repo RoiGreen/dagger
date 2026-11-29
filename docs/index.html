@@ -488,6 +488,15 @@ table.dboard td.editing { outline: 2px solid var(--accent); outline-offset: -3px
 .cmpchips .zv { font-family: var(--font-num); font-weight: 700; color: var(--muted); }
 .cmpchips button { border: 0; background: none; color: var(--muted); cursor: pointer; font: inherit; }
 .cmpchips button:hover { color: var(--neg); }
+.cmpchips .pcl:hover { text-decoration: underline; text-underline-offset: 3px; color: var(--accent); }
+.recbar { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 14px; align-items: center; border: 1px solid var(--line); border-inline-start: 5px solid var(--rc); border-radius: 10px; background: var(--surface); padding: 10px 14px; margin-bottom: 10px; }
+.recbar .rg { font-family: var(--font-num); font-weight: 800; font-size: 1.9rem; line-height: 1; color: var(--rc); text-align: center; min-width: 64px; }
+.recbar .rg small { display: block; font-size: .72rem; color: var(--muted); font-weight: 700; margin-top: 3px; }
+.recbar .rv { font-weight: 800; font-size: 1rem; margin-bottom: 3px; }
+.recbar ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 2px; font-size: .86rem; color: var(--ink); }
+.recbar li::before { content: "• "; color: var(--rc); font-weight: 800; }
+.recbar .rq { display: inline-block; direction: ltr; }
+.recbar .up { color: var(--pos); font-weight: 700; } .recbar .dn { color: var(--neg); font-weight: 700; }
 .cmpchips .empty { display: block; background: none; color: var(--muted); }
 .cmpside h3 { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .foldbtn { border: 0; background: none; color: var(--muted); font: inherit; font-size: .82rem; font-weight: 600; cursor: pointer; padding: 0; }
@@ -4274,7 +4283,7 @@ function renderCmpSide(side) {
       }
     }
   }
-  const who = (p) => `${esc(p.name)}<small>${esc(p.pos || "–")} · ${esc(p.team26 || "FA")}</small>`;
+  const who = (p) => `<span class="pcl" data-pcard="${p.id}" title="כרטיס שחקן">${esc(p.name)}</span><small>${esc(p.pos || "–")} · ${esc(p.team26 || "FA")}</small>`;
   const chips = $("cmpChips" + S2);
   chips.hidden = folded;
   if (!folded) {
@@ -4533,7 +4542,18 @@ function renderCmp() {
   };
 
   out.style.cssText = sideColors;
-  out.innerHTML = `
+  // the recommendation row (trade / pickup): from the side of the team that gives (trade) or picks up
+  let recRow = "";
+  if (M.pickup) recRow = moveGrade("pickup", cmpBase("a"), cmpBase("b"), c.pt, [{ t: c.pt, out: c.a, inn: c.b }]);
+  else if (c.mode === "trade") {
+    const ta = c.tta != null && c.tta !== "" && !isNaN(Number(c.tta)) ? Number(c.tta) : null;
+    const tb = c.ttb != null && c.ttb !== "" && !isNaN(Number(c.ttb)) ? Number(c.ttb) : null;
+    const give = cmpBase("a").map((p) => p.id), get = cmpBase("b").map((p) => p.id), mv = [];
+    if (ta != null) mv.push({ t: ta, out: [...give, ...(c.drops || []).map((d) => d.id)], inn: [...get, ...(c.adds || [])] });
+    if (tb != null && tb !== ta) mv.push({ t: tb, out: get, inn: give });
+    recRow = moveGrade("trade", LA, LB, ta, mv);
+  }
+  out.innerHTML = `${recRow}
     <div class="faceoff">
       ${cmpFace(LA, "a", nA, gen.wa > gen.wb)}
       <div class="vsboard">
@@ -4578,6 +4598,46 @@ function renderCmp() {
         ${cmpBars(advRows, A, B, "val")}
       </div>
     </section>`}`;
+}
+// The recommendation for a trade or a pickup, out of 10, from my team's side: what it is worth over the season (Z above
+// a free agent, so a 2-for-1 counts the spot it frees; FPTS in a points league), how my places in the league's
+// categories move on the power ranking's numbers (Roto points), and the risks: an incoming player who is OUT or out of
+// his team's rotation. A trade far better for me than for the other side gets a note that it may be turned down.
+function moveGrade(kind, outL, inL, t, moves) {
+  if (!outL.length && !inL.length) return "";
+  const pts = st.fmt === "pts";
+  const O = cmpTotals(outL), I = cmpTotals(inL);
+  const dV = pts ? (I.FPTS - O.FPTS) / 8 : I.Z - O.Z;  // ~8 fantasy points a game = 1 Z
+  const why = [];
+  const sgn = (x, f) => `<span class="rq" dir="ltr">${x > 0 ? "+" : "−"}${f(Math.abs(x))}`;  // closed by the caller's unit
+  if (pts) why.push(Math.abs(I.FPTS - O.FPTS) < 1 ? "שווי דומה: אותן נקודות פנטזי בערך" : `<span class="${I.FPTS > O.FPTS ? "up" : "dn"}">${sgn(I.FPTS - O.FPTS, fmt1)} FPTS</span></span> למשחק לקבוצה`);
+  else why.push(Math.abs(dV) < 0.3 ? "שווי עונתי דומה (Z)" : `שווי עונתי <span class="${dV > 0 ? "up" : "dn"}">${sgn(dV, (v) => v.toFixed(1))} Z</span></span>${outL.length !== inL.length ? ` (כולל המקום ש${inL.length < outL.length ? "מתפנה" : "נתפס"} בסגל)` : ""}`);
+  // places in the league, on the round the power ranking shows
+  let dRoto = 0;
+  const W = !pts && t != null ? weeklyRanks() : null;
+  if (W) {
+    const sel = lgRoundOf(W), B0 = snapPlaces(W.R[sel])[t], B1 = snapPlaces(snapWithMoves(W.R[sel], sel, moves))[t];
+    const ch = CATS.filter((c) => !st.punts.has(c.k)).map((c) => ({ l: c.l, r0: B0[`r_${c.k}`], r1: B1[`r_${c.k}`], d: B1[`p_${c.k}`] - B0[`p_${c.k}`] }));
+    dRoto = ch.reduce((a, x) => a + x.d, 0);
+    const up = ch.filter((x) => x.r1 < x.r0).sort((a, b) => b.d - a.d).slice(0, 3), dn = ch.filter((x) => x.r1 > x.r0).sort((a, b) => a.d - b.d).slice(0, 3);
+    const pl = (x) => `<span class="rq" dir="ltr">${x.l} #${x.r0}→#${x.r1}</span>`;
+    why.push(!up.length && !dn.length ? "המקומות בליגה לא זזים באף קטגוריה"
+      : [up.length ? `<span class="up">עולה</span> ב־${up.map(pl).join(", ")}` : "", dn.length ? `<span class="dn">יורד</span> ב־${dn.map(pl).join(", ")}` : ""].filter(Boolean).join(" · "));
+  }
+  let risk = 0;
+  for (const p of inL) {
+    if (p.hurt?.s === "OUT") { risk += 1; why.push(`${esc(p.name)} בחוץ (OUT${p.hurt.ret ? ` עד ${Number(p.hurt.ret.slice(8, 10))}.${Number(p.hurt.ret.slice(5, 7))}` : ""}): לא יתרום מיד`); }
+    else if (rotChance(p) < 0.5) { risk += 1; why.push(`${esc(p.name)} לא משחק לאחרונה: מחוץ לרוטציה של ${esc(p.team26 || "הקבוצה")}`); }
+  }
+  if (kind === "trade") {
+    if (dV > 1.5) why.push("הצד השני מפסיד בשווי: ייתכן שיסרב");
+    else if (dV < -1.5) why.push("אתה נותן יותר ממה שאתה מקבל");
+  }
+  const g = Math.max(1, Math.min(10, Math.round((5.5 + 0.9 * Math.max(-4, Math.min(4, dV)) + 0.35 * Math.max(-6, Math.min(6, dRoto)) - risk) * 2) / 2));
+  const verdict = g >= 8 ? "מומלץ בחום" : g >= 6.5 ? "מומלץ" : g >= 5 ? "שולי: כדאי רק אם חסרה לך קטגוריה" : g >= 3.5 ? "לא מומלץ" : "ממש לא";
+  const rc = g >= 6.5 ? "var(--pos)" : g >= 5 ? "#e0a100" : "var(--neg)";
+  return `<div class="recbar" style="--rc:${rc}"><div class="rg">${g % 1 ? g.toFixed(1) : g}<small>מתוך 10</small></div>
+    <div><div class="rv">המלצה: ${verdict}</div><ul>${why.slice(0, 4).map((x) => `<li>${x}</li>`).join("")}</ul></div></div>`;
 }
 // A trade, team by team: each team's categories before and after, on the power ranking's numbers.
 // The giving team loses the players given (and the ones released or moved to IL to make room) and gets the ones
