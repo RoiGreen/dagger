@@ -247,7 +247,7 @@ tr.sel-team td { box-shadow: inset 0 -2px 0 var(--accent), inset 0 2px 0 var(--a
 .multi .chips { padding: 8px; }
 .lockmsg { margin: 0; padding: 6px 10px; border-radius: 8px; font-size: .85rem; font-weight: 600;
   background: color-mix(in srgb, var(--neg) 14%, transparent); color: var(--neg); }
-.seasonlist.locked .chip { opacity: .45; cursor: not-allowed; }
+.seasonlist .chip.vsoff { opacity: .45; cursor: not-allowed; }
 .seasonlist { display: grid; gap: 6px; padding: 8px; max-height: 180px; overflow-y: auto; }
 .seasonlist .chip { justify-self: stretch; text-align: start; }
 .multi .linkbtn { border: 0; background: none; color: var(--muted); font: inherit; font-size: .85rem; cursor: pointer; text-decoration: underline; padding: 0 10px 8px; }
@@ -1770,7 +1770,7 @@ table.box.titab tr.punted td { opacity: .4; }
         <h2 id="hView">תצוגה</h2>
         <div class="field">
           <span class="lbl">עונות</span>
-          <p class="lockmsg" id="seasonLockMsg" role="status" hidden>הסינון מול יריבה מחושב על העונה הסדירה (2025-26, ו־2026-27 כשיש בה משחקים). כדי לבחור עונות אחרות, בטל קודם את הסינון מול יריבה.</p>
+          <p class="lockmsg" id="seasonLockMsg" role="status" hidden>מול יריבה יש נתונים רק ל־2025-26 ול־2026-27. כדי לבחור עונה ישנה יותר, בטל קודם את הסינון מול יריבה.</p>
           <details class="multi" id="seasonPick">
             <summary id="seasonSummary">2025-26</summary>
             <div class="seasonlist" role="group" aria-label="העונות שמהן מחושבים כל הנתונים">
@@ -2256,7 +2256,7 @@ function applySeasons() {
   // Against one opponent: each player's last games vs that team replace the season numbers
   if (st.vsOpp) {
     for (const p of players) {
-      const v = p.vs?.[st.vsOpp];
+      const v = p.vs?.[vsKey()];
       if (!v) { if (!(p.has && (mine.has(p.id) || fav.has(p.id)))) p.has = false; else p.noWin = true; continue; }
       p.s = v.slice(1, 1 + S.length); p.gp = v[0]; p.gpTotal = v[0]; p.adv = v.length > 1 + S.length ? v.slice(1 + S.length) : null;
       p.has = true;
@@ -2265,6 +2265,11 @@ function applySeasons() {
   }
 }
 
+// Against one opponent: the seasons chosen that have head-to-head games (2025-26, 2026-27); both = the last games over the two
+const VS_YEARS = [2025, 2026];
+const vsYears = () => { const y = chosenSeasons().filter((x) => VS_YEARS.includes(x)); return y.length ? y : [D.current]; };
+const vsKey = () => (vsYears().length > 1 ? st.vsOpp : `${vsYears()[0]}|${st.vsOpp}`);
+const yearLabel = (y) => `${y}-${String((y + 1) % 100).padStart(2, "0")}`;
 const FORM_MIN = { 7: 1, 14: 1, 30: 1 };  // no games minimum: one game in the window is enough
 // Fantasy positions: a player is eligible at each one in his "PG/SG" string
 const POSITIONS = ["PG", "SG", "SF", "PF", "C"];
@@ -7885,7 +7890,7 @@ function syncControls() {
   setField("maxAge", st.maxAge);
   setField("vsOpp", st.vsOpp || "");
   $("vsNote").hidden = !st.vsOpp;
-  if (st.vsOpp) $("vsNote").innerHTML = `מוצגים ממוצעי ${D.vsGames} המשחקים האחרונים של כל שחקן מול <b>${esc(TEAM_NAMES[st.vsOpp] || st.vsOpp)}</b> בעונה הסדירה (${D.seasons.includes(D.current) ? "2025-26 ו־2026-27" : "2025-26"}). GP = מספר המשחקים מולה. <button type="button" id="vsClear">חזרה לנתוני העונות</button>`;
+  if (st.vsOpp) $("vsNote").innerHTML = `מוצגים ממוצעי ${D.vsGames} המשחקים האחרונים של כל שחקן מול <b>${esc(TEAM_NAMES[st.vsOpp] || st.vsOpp)}</b> בעונה הסדירה (${vsYears().map(yearLabel).join(" ו־")}). GP = מספר המשחקים מולה. <button type="button" id="vsClear">חזרה לנתוני העונות</button>`;
   for (const b of document.querySelectorAll("[data-teamsel]")) b.setAttribute("aria-pressed", st.teamSel.includes(b.dataset.teamsel));
   $("teamSummary").textContent = !st.teamSel.length ? "כל הקבוצות"
     : st.teamSel.length <= 4 ? st.teamSel.map((t) => t === "-" ? "FA" : t).join(", ") : `${st.teamSel.length} קבוצות נבחרו`;
@@ -7919,8 +7924,9 @@ function syncControls() {
   document.body.classList.toggle("no-fade", sh.includes("mine") || sh.includes("fav"));
   for (const b of document.querySelectorAll("[data-avs]")) b.setAttribute("aria-pressed", st.availSeasons.includes(Number(b.dataset.avs)));
   // Collapsed list shows the chosen seasons, newest first
-  document.querySelector(".seasonlist").classList.toggle("locked", !!st.vsOpp);
-  if (st.vsOpp) $("seasonSummary").textContent = `${D.seasons.includes(D.current) ? "2025-26 + 2026-27" : "2025-26"} (מול יריבה)`;
+  // against an opponent only 2025-26 and 2026-27 have head-to-head games: the older seasons are greyed out
+  for (const b of document.querySelectorAll("[data-avs]")) b.classList.toggle("vsoff", !!st.vsOpp && !VS_YEARS.includes(SEASONS[Number(b.dataset.avs)]));
+  if (st.vsOpp) $("seasonSummary").textContent = `${vsYears().map(yearLabel).join(" + ")} (מול יריבה)`;
   else $("seasonSummary").textContent = [...document.querySelectorAll("[data-avs]")]
     .filter((b) => st.availSeasons.includes(Number(b.dataset.avs))).map((b) => b.textContent).join(", ");
   for (const b of document.querySelectorAll("[data-role]")) b.setAttribute("aria-pressed", st.roles.includes(b.dataset.role));
@@ -7949,7 +7955,14 @@ const ensureVs = () => {
   VS_LOADING = fetch("vs.json").then((r) => r.json()).then((vs) => { for (const p of players) if (vs[p.id]) p.vs = vs[p.id]; }).catch(() => {});
   return VS_LOADING;
 };
-$("vsOpp").addEventListener("change", async (e) => { st.vsOpp = e.target.value; if (st.vsOpp) await ensureVs(); update(); });
+$("vsOpp").addEventListener("change", async (e) => {
+  const was = st.vsOpp;
+  st.vsOpp = e.target.value;
+  // a new head-to-head starts from 2026-27 alone; 2025-26 can be added in the seasons list
+  if (st.vsOpp && !was && SEASONS.includes(D.current)) st.availSeasons = [SEASONS.indexOf(D.current)];
+  if (st.vsOpp) await ensureVs();
+  update();
+});
 let MINE_FOLDED = true;
 $("mineFold").addEventListener("click", () => {
   const f = !$("minePanel").classList.contains("folded");
@@ -7977,7 +7990,7 @@ document.addEventListener("click", (e) => {
     if (st.teamSort === t.dataset.tk) st.teamAsc = !st.teamAsc; else { st.teamSort = t.dataset.tk; st.teamAsc = false; }
     return update(false);
   }
-  if (t.dataset.avs && st.vsOpp) {
+  if (t.dataset.avs && st.vsOpp && !VS_YEARS.includes(SEASONS[Number(t.dataset.avs)])) {
     // Seasons are fixed to 2025-26 while an opponent is picked; say so briefly
     $("seasonLockMsg").hidden = false;
     clearTimeout(window.seasonLockTimer);

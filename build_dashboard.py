@@ -88,7 +88,7 @@ POSITIONS_CSV = HERE / "nba_2026_27" / "positions_espn.csv"  # ESPN fantasy posi
 NBA_TO_FANTASY = {"G": "PG/SG", "F": "SF/PF", "C": "C", "G-F": "SG/SF", "F-G": "SG/SF", "F-C": "PF/C", "C-F": "PF/C"}
 INJURIES_STAMP = HERE / "nba_2026_27" / "injuries_updated.txt"
 HEADSHOTS = DATA / "headshots_hd"  # 120x120 WebP headshots from headshots.py
-# Head-to-head: the last N regular-season games against each opponent, 2025-26 and 2026-27
+# Head-to-head: the last N regular-season games against each opponent, 2025-26 and 2026-27 (each alone and together)
 VS_GAMES = 4
 GAME_LOG_FILES = [DATA / "player_game_logs_regular.csv", CURRENT_LOGS]
 # Box scores from ESPN (boxscores_espn.py, run in the cloud) for games the NBA logs do not have yet
@@ -492,16 +492,22 @@ def attach_vs(players: list[dict]) -> None:
     logs["OPP"] = logs["MATCHUP"].str.split().str[-1]
     logs["GAME_DATE"] = pd.to_datetime(logs["GAME_DATE"].astype(str).str[:10])  # files differ: "2026-10-03" vs "2026-10-03T00:00:00"
     logs = logs.sort_values("GAME_DATE", ascending=False)
-    last = logs.groupby(["PLAYER_ID", "OPP"]).head(VS_GAMES)
-    agg = last.groupby(["PLAYER_ID", "OPP"]).agg(n=("MIN", "size"), **{c: (c, "mean") for c in STATS}).reset_index()
+    # the season of each game (a regular season starts in October): the page picks 2025-26, 2026-27 or both
+    logs["Y"] = logs["GAME_DATE"].dt.year - (logs["GAME_DATE"].dt.month < 8).astype(int)
     by_player: dict[int, dict] = {}
-    for r in agg.itertuples(index=False):
-        by_player.setdefault(int(r.PLAYER_ID), {})[r.OPP] = [int(r.n)] + [round(float(getattr(r, c)), 1) for c in STATS]
-    last = last.assign(GAME_ID=last["GAME_ID"].str.zfill(10))
-    adv = adv_over(adv_games().merge(last[["PLAYER_ID", "GAME_ID", "OPP"]], on=["PLAYER_ID", "GAME_ID"]), ["PLAYER_ID", "OPP"])
-    for (pid, opp), a in adv.items():
-        if pid in by_player and opp in by_player[pid]:
-            by_player[pid][opp] = by_player[pid][opp] + a  # [games, STATS..., USG, PACE, ORTG]
+    advg = adv_games()
+    # key "OKC" = both seasons together; "2025|OKC" / "2026|OKC" = that season alone
+    for part, prefix in [(logs, None)] + [(logs[logs["Y"] == y], y) for y in sorted(logs["Y"].unique())]:
+        p2 = part.assign(K=part["OPP"] if prefix is None else f"{prefix}|" + part["OPP"])
+        last = p2.groupby(["PLAYER_ID", "K"]).head(VS_GAMES)
+        agg = last.groupby(["PLAYER_ID", "K"]).agg(n=("MIN", "size"), **{c: (c, "mean") for c in STATS}).reset_index()
+        for r in agg.itertuples(index=False):
+            by_player.setdefault(int(r.PLAYER_ID), {})[r.K] = [int(r.n)] + [round(float(getattr(r, c)), 1) for c in STATS]
+        last = last.assign(GAME_ID=last["GAME_ID"].str.zfill(10))
+        adv = adv_over(advg.merge(last[["PLAYER_ID", "GAME_ID", "K"]], on=["PLAYER_ID", "GAME_ID"]), ["PLAYER_ID", "K"])
+        for (pid, k), a in adv.items():
+            if pid in by_player and k in by_player[pid]:
+                by_player[pid][k] = by_player[pid][k] + a  # [games, STATS..., USG, PACE, ORTG]
     for p in players:
         if p["id"] in by_player:
             p["vs"] = by_player[p["id"]]
