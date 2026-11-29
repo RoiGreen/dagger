@@ -4209,7 +4209,9 @@ function renderCmpSide(side) {
     if (c[key] && c[key] !== "all" && c[key] !== "free" && Number(c[key]) >= n) c[key] = "all";
     const tsel = box.querySelector("[data-cmptt]"), psel = box.querySelector("[data-cmptp]");
     if (tsel !== document.activeElement) {
-      tsel.innerHTML = (c[key] ? "" : `<option value="">בחר קבוצה</option>`) + Array.from({ length: n }, (_, i) =>
+      // a trade is between two teams: the other side's team is not offered here
+      const otherT = c.mode === "trade" ? c[side === "a" ? "ttb" : "tta"] : null;
+      tsel.innerHTML = (c[key] ? "" : `<option value="">בחר קבוצה</option>`) + Array.from({ length: n }, (_, i) => i).filter((i) => otherT == null || otherT === "" || String(i) !== String(otherT)).map((i) =>
         `<option value="${i}">${esc(teamName(i))}</option>`).join("") +
         (c.mode === "trade" ? "" : `<option value="free">שוק השחקנים החופשי</option><option value="all">כל השחקנים</option>`);
       tsel.value = c[key];
@@ -4232,7 +4234,8 @@ function renderCmpSide(side) {
       .filter((p) => !nba || p.team26 === nba);
     // in a trade, players already moved (dropped from my roster / added as free agents) are not offered again
     const moved = c.mode === "trade" ? new Set([...(c.drops || []).map((d) => d.id), ...(c.adds || [])]) : new Set();
-    const pool = from.filter((p) => !added.has(p.id) && !moved.has(p.id)).sort((a, b) => (rank.get(a.id) ?? 1e9) - (rank.get(b.id) ?? 1e9));
+    const onOther = c.mode === "trade" ? new Set(c[side === "a" ? "b" : "a"]) : new Set();  // already on the other side
+    const pool = from.filter((p) => !added.has(p.id) && !moved.has(p.id) && !onOther.has(p.id)).sort((a, b) => (rank.get(a.id) ?? 1e9) - (rank.get(b.id) ?? 1e9));
     if (psel !== document.activeElement) {
       psel.placeholder = !c[key] ? "בחר קבוצה קודם" : pool.length ? "בחר שחקן" : "אין שחקנים בקבוצה הזו";
       psel.disabled = !c[key] || !pool.length;
@@ -4459,6 +4462,9 @@ function renderCmp() {
     LB = [...roster.filter((p) => !drop.has(p.id)), ...LB];
   } else if (!LA.length || !LB.length) {
     out.innerHTML = "";
+    return;
+  } else if (c.mode === "trade" && c.tta != null && c.tta !== "" && String(c.tta) === String(c.ttb)) {
+    out.innerHTML = `<p class="munote nopick">טרייד הוא בין שתי קבוצות שונות: בחר קבוצה אחרת באחד הצדדים</p>`;
     return;
   }
   // several players on a side (teams, pickups, or a group in "player vs player"): total or per-player average
@@ -5111,7 +5117,20 @@ $("viewCmp").addEventListener("change", (e) => {
     ta.blur();
     saveSettings(); return renderCmp();
   }
-  if (tt) { st.cmp["tt" + tt.dataset.cmptt] = tt.value; saveSettings(); return renderCmp(); }
+  if (tt) {
+    const c = st.cmp, side = tt.dataset.cmptt, key = "tt" + side, okey = side === "a" ? "ttb" : "tta", was = c[key];
+    c[key] = tt.value;
+    if (c.mode === "trade") {
+      // the other side's team picked here: the two sides swap teams
+      if (c[okey] != null && String(c[okey]) === String(tt.value)) { c[okey] = was; [c.a, c.b] = [c.b, c.a]; }  // the players go with their teams
+      // each side keeps only players of its own team
+      for (const [sd, k] of [["a", "tta"], ["b", "ttb"]]) {
+        const ids = new Set([...picks.filter((x) => x.team === Number(c[k])).map((x) => x.id), ...rosterOf(Number(c[k])).map((p) => p.id)]);
+        c[sd] = c[sd].filter((id) => ids.has(id));
+      }
+    }
+    saveSettings(); return renderCmp();
+  }
   const nb = e.target.closest("[data-cmpnba]");
   if (nb) { st.cmp.nba = { ...(st.cmp.nba || { a: "", b: "" }), [nb.dataset.cmpnba]: nb.value }; saveSettings(); return renderCmp(); }
   const sel = e.target.closest("[data-cmpteam]");
