@@ -2257,7 +2257,9 @@ function applySeasons() {
   if (st.vsOpp) {
     for (const p of players) {
       const v = p.vs?.[vsKey()];
-      if (!v) { if (!(p.has && (mine.has(p.id) || fav.has(p.id)))) p.has = false; else p.noWin = true; continue; }
+      // no games against this team in the seasons chosen: out of the table (my players and favorites too - their
+      // season numbers would sit among the head-to-head ones)
+      if (!v) { p.has = false; continue; }
       p.s = v.slice(1, 1 + S.length); p.gp = v[0]; p.gpTotal = v[0]; p.adv = v.length > 1 + S.length ? v.slice(1 + S.length) : null;
       p.has = true;
       setLines(p);
