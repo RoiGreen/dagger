@@ -7952,7 +7952,8 @@ $("vsOpp").innerHTML += [...teams].sort((a, b) => (TEAM_NAMES[a] || a).localeCom
 let VS_LOADING = null;
 const ensureVs = () => {
   if (!D.vsLazy || VS_LOADING) return VS_LOADING || Promise.resolve();
-  VS_LOADING = fetch("vs.json").then((r) => r.json()).then((vs) => { for (const p of players) if (vs[p.id]) p.vs = vs[p.id]; }).catch(() => {});
+  VS_LOADING = fetch(`vs.json?v=${D.vsVer || ""}`)  // each build's own file (a cached older one has other keys)
+    .then((r) => r.json()).then((vs) => { for (const p of players) if (vs[p.id]) p.vs = vs[p.id]; }).catch(() => {});
   return VS_LOADING;
 };
 $("vsOpp").addEventListener("change", async (e) => {

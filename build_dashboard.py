@@ -9,6 +9,7 @@ Every player carries his 2023-24, 2024-25 and 2025-26 lines; the page picks the 
 so rankings, the advanced tab, the team table and the importance panel all follow the season choice.
 """
 
+import hashlib
 import base64
 import json
 import re
@@ -687,7 +688,8 @@ def main() -> None:
     # The website keeps the page light (a phone opens it fast): photos and logos are separate cached files, the
     # numbers against each opponent load only when that filter is used, and the preseason form goes once the
     # regular season has games
-    site_data = {**data, "players": site_light(site_players, drop_pre=cur_max_gp > 0), "logos": site_logos(data["logos"]), "vsLazy": True}
+    site_data = {**data, "players": site_light(site_players, drop_pre=cur_max_gp > 0), "logos": site_logos(data["logos"]), "vsLazy": True,
+                 "vsVer": hashlib.md5((SITE_OUT.parent / "vs.json").read_bytes()).hexdigest()[:10] if (SITE_OUT.parent / "vs.json").exists() else ""}
     build_site(html.replace("/*__DATA__*/null", as_json(site_data)))
     print(f"Saved {OUT.name} ({len(players)} players)")
 
