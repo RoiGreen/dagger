@@ -4450,6 +4450,16 @@ function renderCmp() {
     return;
   }
   if (M.pickup && c.pt != null && c.b.length > pickupRoom()) c.b = c.b.slice(0, pickupRoom());  // a release taken back: the last adds go too
+  // a trade: each side holds only players of its own team (a team changed, a player traded since, an older saved choice)
+  if (c.mode === "trade") {
+    for (const [sd, k] of [["a", "tta"], ["b", "ttb"]]) {
+      if (c[k] == null || c[k] === "" || isNaN(Number(c[k]))) continue;
+      const ids = new Set(rosterOf(Number(c[k])).map((p) => p.id));
+      c[sd] = c[sd].filter((id) => ids.has(id));
+    }
+    const inA = new Set(c.a);
+    c.b = c.b.filter((id) => !inA.has(id));
+  }
   renderCmpSide("a"); renderCmpSide("b");
   $("cmpSwap").hidden = !!M.pickup;
   let LA = cmpPlayers("a"), LB = cmpPlayers("b");
