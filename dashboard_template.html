@@ -1848,14 +1848,6 @@ table.box.titab tr.punted td { opacity: .4; }
           </details>
         </div>
         <label class="check"><input type="checkbox" id="noHurt"> ללא שחקנים פצועים</label>
-        <div class="field">
-          <span class="lbl">רוקיז (תחזית)</span>
-          <div class="seg" role="group" aria-label="רוקיז">
-            <button data-rk="all" aria-pressed="true">כולם</button>
-            <button data-rk="only" aria-pressed="false">רק רוקיז</button>
-            <button data-rk="hide" aria-pressed="false">בלי רוקיז</button>
-          </div>
-        </div>
         <div class="field"><label for="maxAge">גיל מקסימלי</label><input type="number" id="maxAge" min="19" max="42" value="42"></div>
       </section>
 
@@ -1932,7 +1924,6 @@ table.box.titab tr.punted td { opacity: .4; }
             <span id="zMarket"></span>
           </div>
         </details>
-        <span><span class="rk">R #3</span> תחזית נתוני מחזור הרוקיז</span>
       </div>
       <div class="tbl-wrap">
         <table>
@@ -2774,9 +2765,8 @@ const hasMoved = (p) => !!p.team26 && !!fromTeam(p) && fromTeam(p) !== p.team26;
 function nameCell(p) {
   const from = fromTeam(p);
   // Season badge sits right before the team those stats were recorded with
-  const range = p.pts_range ? ` טווח נקודות סביר: ${p.pts_range[0]}–${p.pts_range[1]}.` : "";
   const rk = p.rookie
-    ? `<span class="rk" title="רוקי, נבחר במקום ${p.pick}${p.college ? " מ־" + esc(p.college) : ""}. תחזית מודל: מכללה, מקום בדראפט וסקאוטינג.${range}${p.note ? " " + esc(p.note) : ""}">R #${p.pick}</span>`
+    ? `<span class="rk" title="רוקי, נבחר במקום ${p.pick}${p.college ? " מ־" + esc(p.college) : ""}">R #${p.pick}</span>`
     : "";
   // Badge when he has no games in the latest chosen season, so the numbers come from an older one
   const newest = chosenSeasons().filter((y) => y !== D.preseason).slice(-1)[0];  // the preseason never triggers the badge
@@ -7935,7 +7925,7 @@ function syncControls() {
     .filter((b) => st.availSeasons.includes(Number(b.dataset.avs))).map((b) => b.textContent).join(", ");
   for (const b of document.querySelectorAll("[data-role]")) b.setAttribute("aria-pressed", st.roles.includes(b.dataset.role));
   for (const b of document.querySelectorAll("[data-inj]")) b.setAttribute("aria-pressed", b.dataset.inj === st.inj);
-  for (const b of document.querySelectorAll("[data-rk]")) b.setAttribute("aria-pressed", b.dataset.rk === st.rookies);
+  st.rookies = "all";  // the rookies filter left the sidebar (they have their own games now): a choice kept from before no longer filters
   fillSort();
   st.onlyMoved = false;  // the "moved teams only" filter left the sidebar: a choice kept from before no longer filters
   $("noHurt").checked = st.noHurt;
