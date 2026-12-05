@@ -1,5 +1,5 @@
 ﻿PLAYER_NAME,TEAM,STATUS,FANTASY_STATUS,INJURY,RETURN_DATE,COMMENT,UPDATED
-Luguentz Dort,Atlanta Hawks,Day-To-Day,GTD,Shoulder Bruise,2026-12-12,Dort (shoulder) won't return to Friday's game against the 76ers.,2026-12-05T07:00Z
+Luguentz Dort,Atlanta Hawks,Day-To-Day,GTD,Shoulder Bruise,2026-12-08,Dort (shoulder) won't return to Friday's game against the 76ers.,2026-12-05T07:00Z
 Asa Newell,Atlanta Hawks,Out,OUT,Toe,2027-03-17,"Newell underwent surgery Tuesday for a plantar plate tear in his left great toe, and he will be re-evaluated in approximately four months, Brad Rowland of the Locked On Podcast Network reports.",2026-11-17T21:16Z
 CJ McCollum,Atlanta Hawks,Out,OUT,Calf Strain,2026-12-19,"McCollum (calf) will miss at least four weeks, per Brad Rowland of the Locked On Podcast Network.",2026-11-17T21:08Z
 Mouhamed Gueye,Atlanta Hawks,Out,OUT,Foot Fracture,2026-12-19,"Gueye (foot) is ready to begin on-court activities and will be re-evaluated in four weeks, Brad Rowland of the Locked On Podcast Network reports.",2026-11-13T00:06Z
@@ -57,6 +57,7 @@ Herbert Jones,New Orleans Pelicans,Day-To-Day,GTD,Knee Tendinitis,2026-12-07,Jon
 Bennedict Mathurin,New Orleans Pelicans,Day-To-Day,GTD,Foot,2026-12-07,Mathurin (foot) is out for Wednesday's game against the Lakers.,2026-12-03T05:51Z
 Jalen Green,New Orleans Pelicans,Day-To-Day,GTD,Illness,2026-12-07,"Phoenix traded Green (illness) to New Orleans on Wednesday in exchange for Dejounte Murray, a second-round pick and a second-round pick swap, Shams Charania of ESPN reports.",2026-12-03T05:51Z
 Julian Reese,New Orleans Pelicans,Day-To-Day,GTD,Knee,2026-12-06,"The Pelicans transferred Reese from the G League's Laketown Squadron, and he will be available for New Orleans' game against the Warriors on Monday.",2026-11-25T16:11Z
+Jaden Akins,New York Knicks,Day-To-Day,GTD,Ankle,2026-12-06,,2026-12-05T16:09Z
 Andre Drummond,New York Knicks,Out,GTD,Concussion,2026-12-06,Drummond (concussion) was assigned to the G League's Westchester Knicks and recalled Thursday.,2026-12-04T15:10Z
 Karl-Anthony Towns,New York Knicks,Day-To-Day,GTD,Achilles Soreness,2026-12-06,"Towns (Achilles) won't play in Wednesday's game against the Bucks, Fred Katz reports.",2026-12-03T05:52Z
 Jordan Clarkson,New York Knicks,Day-To-Day,GTD,Foot,2026-12-06,Clarkson (foot) has been ruled out for Wednesday's game against Milwaukee.,2026-12-03T05:42Z
@@ -70,8 +71,8 @@ Paolo Banchero,Orlando Magic,Out,OUT,Ankle Sprain,2026-12-14,"Banchero (ankle) i
 Izaiyah Nelson,Orlando Magic,Out,GTD,Ankle Surgery,2026-12-06,Nelson (ankle) remains on the inactive list for Sunday's game against the Pistons.,2026-11-29T18:13Z
 Jonathan Isaac,Orlando Magic,Out,GTD,Knee,2026-12-06,Isaac (knee) has been ruled out for Sunday's game against the Pistons.,2026-11-29T18:01Z
 Noah Penda,Orlando Magic,Out,GTD,Hamstring Strain,2026-12-06,Penda (hamstring) has been ruled out for Sunday's game against the Pistons.,2026-11-29T18:00Z
-Dean Wade,Philadelphia 76ers,Out,OUT,Hamstring,2026-12-08,Wade (hamstring) has been ruled out for Friday's game against Atlanta.,2026-12-03T22:07Z
-Jaylen Brown,Philadelphia 76ers,Out,OUT,Hamstring,2026-12-08,Brown (hamstring) is out for Friday's game against Atlanta.,2026-12-03T22:04Z
+Dean Wade,Philadelphia 76ers,Out,OUT,Hamstring,2026-12-12,Wade (hamstring) has been ruled out for Friday's game against Atlanta.,2026-12-03T22:07Z
+Jaylen Brown,Philadelphia 76ers,Out,OUT,Hamstring,2026-12-12,Brown (hamstring) is out for Friday's game against Atlanta.,2026-12-03T22:04Z
 Ariel Hukporti,Philadelphia 76ers,Out,OFS,Achilles Surgery,2027-10-01,"Hukporti has sustained a season-ending ruptured right Achilles tendon, per Shams Charania of ESPN.",2026-10-06T19:17Z
 Dejounte Murray,Phoenix Suns,Out,GTD,Ankle,2026-12-06,"The Pelicans traded Murray (ankle), a second-round pick and a second-round pick swap to Phoenix in exchange for Jalen Green (illness), Shams Charania of ESPN reports.",2026-12-03T05:32Z
 Mark Williams,Phoenix Suns,Out,OUT,Shoulder Surgery,2027-02-03,"Williams underwent surgery Thursday to repair a torn labrum in his left shoulder and will miss an extended period of time, Shams Charania of ESPN reports.",2026-09-11T16:03Z
@@ -83,7 +84,7 @@ Vit Krejci,Portland Trail Blazers,Out,OUT,Ankle,2027-01-12,"Krejci underwent sur
 Shaedon Sharpe,Portland Trail Blazers,Out,OUT,Knee Surgery,2027-03-02,"Sharpe suffered a torn meniscus in his knee and is expected to miss six months, per Shams Charania of ESPN.",2026-08-24T20:23Z
 Zach LaVine,Sacramento Kings,Out,OUT,Knee Soreness,2026-12-16,"LaVine (knee) remains sidelined for at least two more weeks after an MRI revealed patellofemoral pain, James Ham of ESPN 1320 Sacramento reports.",2026-12-02T22:46Z
 Ben Simmons,Sacramento Kings,Out,OFS,Achilles Surgery,2027-10-01,"Simmons underwent successful surgery Tuesday to repair a torn right Achilles tendon, James Ham of ESPN 1320 Sacramento reports.",2026-10-21T04:22Z
-Tobias Harris,San Antonio Spurs,Out,OUT,Calf Strain,2026-12-13,Harris was assigned to the G League's Austin Spurs and recalled Thursday.,2026-12-04T15:06Z
+Tobias Harris,San Antonio Spurs,Out,GTD,Calf Strain,2026-12-08,Harris was assigned to the G League's Austin Spurs and recalled Thursday.,2026-12-04T15:06Z
 Jayden Quaintance,San Antonio Spurs,Out,OUT,Knee Surgery,2026-12-13,Quaintance (knee) has been ruled out for Friday's game against the Mavericks.,2026-12-03T23:20Z
 Kawhi Leonard,Toronto Raptors,Out,OUT,Knee Inflammation,2026-12-13,"Leonard (knee) is expected to return in the coming weeks, per Shams Charania of ESPN.",2026-12-04T20:43Z
 Collin Murray-Boyles,Toronto Raptors,Day-To-Day,GTD,Lower Leg,2026-12-07,"Murray-Boyles (shin) is out for Wednesday against the Spurs, Josh Lewenberg of TSN.ca reports.",2026-12-03T05:55Z
