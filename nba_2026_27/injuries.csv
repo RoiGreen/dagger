@@ -1,4 +1,5 @@
 ﻿PLAYER_NAME,TEAM,STATUS,FANTASY_STATUS,INJURY,RETURN_DATE,COMMENT,UPDATED
+Luguentz Dort,Atlanta Hawks,Day-To-Day,GTD,Shoulder Bruise,2026-12-04,"Dort is questionable to return to Friday's game against the 76ers due to a left shoulder contusion, Kevin Chouinard of the Hawks' official site reports.",2026-12-05T01:06Z
 Asa Newell,Atlanta Hawks,Out,OUT,Toe,2027-03-17,"Newell underwent surgery Tuesday for a plantar plate tear in his left great toe, and he will be re-evaluated in approximately four months, Brad Rowland of the Locked On Podcast Network reports.",2026-11-17T21:16Z
 CJ McCollum,Atlanta Hawks,Out,OUT,Calf Strain,2026-12-19,"McCollum (calf) will miss at least four weeks, per Brad Rowland of the Locked On Podcast Network.",2026-11-17T21:08Z
 Mouhamed Gueye,Atlanta Hawks,Out,OUT,Foot Fracture,2026-12-12,"Gueye (foot) is ready to begin on-court activities and will be re-evaluated in four weeks, Brad Rowland of the Locked On Podcast Network reports.",2026-11-13T00:06Z
@@ -75,9 +76,10 @@ Jaylen Brown,Philadelphia 76ers,Out,OUT,Hamstring,2026-12-08,Brown (hamstring) i
 Ariel Hukporti,Philadelphia 76ers,Out,OFS,Achilles Surgery,2027-10-01,"Hukporti has sustained a season-ending ruptured right Achilles tendon, per Shams Charania of ESPN.",2026-10-06T19:17Z
 Dejounte Murray,Phoenix Suns,Out,GTD,Ankle,2026-12-06,"The Pelicans traded Murray (ankle), a second-round pick and a second-round pick swap to Phoenix in exchange for Jalen Green (illness), Shams Charania of ESPN reports.",2026-12-03T05:32Z
 Mark Williams,Phoenix Suns,Out,OUT,Shoulder Surgery,2027-02-03,"Williams underwent surgery Thursday to repair a torn labrum in his left shoulder and will miss an extended period of time, Shams Charania of ESPN reports.",2026-09-11T16:03Z
-Robert Williams III,Portland Trail Blazers,Out,GTD,Illness,2026-12-05,Williams (illness) has been ruled out for Thursday's game against the Jazz.,2026-12-03T21:05Z
-Yang Hansen,Portland Trail Blazers,Out,GTD,Ankle Sprain,2026-12-05,Hansen (ankle) is listed as out for Thursday's game versus Utah.,2026-12-03T01:15Z
-Damian Lillard,Portland Trail Blazers,Out,GTD,Calf Soreness,2026-12-05,Lillard (calf) is listed as out for Thursday's game against Utah.,2026-12-03T01:11Z
+Yang Hansen,Portland Trail Blazers,Out,OUT,Ankle Sprain,2026-12-12,Hansen (ankle) is out for Saturday's game against the Grizzlies.,2026-12-05T01:11Z
+Robert Williams III,Portland Trail Blazers,Out,GTD,Illness,2026-12-05,Williams (illness) is listed as questionable for Saturday's game against the Grizzlies.,2026-12-05T01:10Z
+Jrue Holiday,Portland Trail Blazers,Day-To-Day,GTD,Shoulder Soreness,2026-12-05,Holiday is questionable for Saturday's game against the Grizzlies due to left shoulder soreness.,2026-12-05T01:09Z
+Damian Lillard,Portland Trail Blazers,Out,OUT,Calf Soreness,2026-12-12,Lillard (calf) has been ruled out for Saturday's game against Memphis.,2026-12-05T01:06Z
 Vit Krejci,Portland Trail Blazers,Out,OUT,Ankle,2027-01-12,"Krejci underwent surgery on his fractured left ankle Wednesday and will be re-evaluated in eight weeks, Brett Siegel of ClutchPoints.com reports.",2026-11-11T19:56Z
 Shaedon Sharpe,Portland Trail Blazers,Out,OUT,Knee Surgery,2027-03-02,"Sharpe suffered a torn meniscus in his knee and is expected to miss six months, per Shams Charania of ESPN.",2026-08-24T20:23Z
 Zach LaVine,Sacramento Kings,Out,OUT,Knee Soreness,2026-12-16,"LaVine (knee) remains sidelined for at least two more weeks after an MRI revealed patellofemoral pain, James Ham of ESPN 1320 Sacramento reports.",2026-12-02T22:46Z
