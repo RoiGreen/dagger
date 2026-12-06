@@ -27,6 +27,8 @@ Stephen Curry,Golden State Warriors,Out,GTD,Abdomen,2026-12-07,"Head coach Steve
 Kristaps Porzingis,Golden State Warriors,Out,OUT,Illness,2027-01-02,Porzingis announced on his social media that he's stepping away from basketball.,2026-11-06T21:26Z
 Moses Moody,Golden State Warriors,Out,OUT,Knee Surgery,2026-12-30,"Moody (knee) is progressing toward a potential return between December and January after rupturing his left patellar tendon in March, Anthony Slater of ESPN reports.",2026-10-16T16:14Z
 Jimmy Butler III,Golden State Warriors,Out,OUT,Knee Surgery,2027-01-02,"Butler (knee) could return sometime between January and February as he continues recovering from a torn right ACL, Anthony Slater of ESPN reports.",2026-10-16T16:11Z
+Tari Eason,Houston Rockets,Day-To-Day,GTD,Illness,2026-12-06,Eason (illness) is questionable for Sunday's game against the Suns.,2026-12-05T23:21Z
+Isaiah Crawford,Houston Rockets,Day-To-Day,GTD,Knee,2026-12-06,Crawford (knee) is listed as questionable Sunday's game against Phoenix.,2026-12-05T23:18Z
 Quenton Jackson,Indiana Pacers,Out,OUT,Foot Fracture,2027-02-26,"Jackson (foot) is expected to miss 10-to-12 weeks, per Dustin Dopirak of The Indianapolis Star.",2026-12-04T18:42Z
 T.J. McConnell,Indiana Pacers,Day-To-Day,GTD,Hamstring,2026-12-07,"McConnell (hamstring) is out for Wednesday's game against Atlanta, Brad Rowland of the Locked On Podcast Network reports.",2026-12-03T05:38Z
 Tyrese Haliburton,Indiana Pacers,Out,GTD,Hamstring,2026-12-07,Haliburton (hamstring injury management) has been ruled out for Wednesday's game against the Hawks.,2026-12-02T18:24Z
@@ -37,15 +39,13 @@ Brandon Ingram,LA Clippers,Day-To-Day,GTD,Achilles,2026-12-06,"Ingram (Achilles)
 Rui Hachimura,LA Clippers,Day-To-Day,GTD,Hamstring,2026-12-06,"Hachimura (hamstring) is out for Wednesday's game against the Timberwolves, NBA writer Justin Russo reports.",2026-12-03T06:04Z
 Bradley Beal,LA Clippers,Out,GTD,Knee Inflammation,2026-12-06,"Beal (knee) will not be ready for the start of the regular season, NBA writer Justin Russo reports.",2026-10-15T01:03Z
 Jordan Miller,LA Clippers,Out,OUT,Shoulder Surgery,2027-03-02,"Miller underwent surgery Wednesday to repair a torn left rotator cuff and will be re-evaluated in six months, per Law Murray of The Athletic.",2026-08-26T20:04Z
-Matisse Thybulle,Los Angeles Lakers,Day-To-Day,GTD,Ribs,2026-12-06,"Thybulle won't return to Wednesday's game against the Pelicans, Mike Trudell of Spectrum SportsNet reports. He finished with two points (1-3 FG, 0-2 3Pt), one rebounds, two steals and one block over 11 minutes.",2026-12-03T05:42Z
 Scotty Pippen Jr.,Memphis Grizzlies,Out,OUT,Back Soreness,2026-12-12,Pippen (back) is out for Wednesday's game against the Clippers.,2026-11-24T23:04Z
 Cameron Boozer,Memphis Grizzlies,Out,OUT,Ankle Sprain,2026-12-21,"Boozer (ankle) will be re-evaluated in four weeks, Brett Siegel of ClutchPoints.com reports.",2026-11-23T23:07Z
 Jerami Grant,Memphis Grizzlies,Out,OUT,Calf,2026-12-12,Grant was diagnosed with a grade 1 left calf strain and will be re-evaluated in two weeks.,2026-11-23T04:04Z
 GG Jackson,Memphis Grizzlies,Out,OUT,Foot Surgery,2027-01-18,Jackson underwent a procedure Wednesday to repair a broken fifth metatarsal in his left foot. He is expected to recover fully and will be re-evaluated in approximately three months.,2026-11-17T23:18Z
 Richie Saunders,Memphis Grizzlies,Out,OUT,Knee Surgery,2027-01-18,"Saunders signed a two-way contract with the Grizzlies on Saturday, Shams Charania of ESPN reports.",2026-11-07T17:24Z
 Pelle Larsson,Miami Heat,Day-To-Day,GTD,Ankle Sprain,2026-12-07,"Larsson (ankle) was a limited participant in Saturday's practice, Eric Nehm of The Athletic reports.",2026-12-05T17:41Z
-Kasparas Jakucionis,Milwaukee Bucks,Out,GTD,Coach's Decision,2026-12-06,Milwaukee recalled Jakucionis from the G League's Wisconsin Herd on Wednesday.,2026-12-03T15:34Z
-Cormac Ryan,Milwaukee Bucks,Day-To-Day,GTD,Ankle Soreness,2026-12-05,"Ryan contributed 14 points (4-9 FG, 3-7 3Pt, 3-5 FT), six rebounds and one steal in 26 minutes during Wednesday's 125-104 preseason defeat against the Bulls.",2026-12-02T16:01Z
+Kasparas Jakucionis,Milwaukee Bucks,Out,GTD,Coach's Decision,2026-12-06,Jakucionis (ankle) is listed as probable for Sunday's game against Utah.,2026-12-05T23:55Z
 Myles Turner,Milwaukee Bucks,Out,OUT,Knee Sprain,2027-01-12,"The Bucks announced Monday that Turner sustained a sprained right MCL sprain according to Marc J. Spears of ESPN.com during Saturday's 119-111 win over Oklahoma City. An MRI confirmed the injury, and Turner will undergo treatment before being re-evaluated in six weeks.",2026-11-30T19:18Z
 LaMelo Ball,Minnesota Timberwolves,Out,OUT,Ankle Sprain,2026-12-10,Ball (ankle) has been ruled out for Sunday's game against the Clippers.,2026-12-05T22:10Z
 Jaylen Clark,Minnesota Timberwolves,Out,OUT,Hamstring Strain,2026-12-10,Clark (hamstring) has begun individual on-court workouts and will be re-evaluated in 10 days.,2026-11-29T19:07Z
@@ -58,7 +58,6 @@ Julian Reese,New Orleans Pelicans,Day-To-Day,GTD,Knee,2026-12-06,"The Pelicans t
 Jordan Clarkson,New York Knicks,Out,OUT,Foot Plantar Fasciitis,2026-12-10,Clarkson (foot) has been ruled out for Sunday's game against Washington.,2026-12-05T22:13Z
 OG Anunoby,New York Knicks,Day-To-Day,GTD,Hamstring Soreness,2026-12-06,Anunoby is questionable for Sunday's game against the Wizards due to right hamstring tightness.,2026-12-05T22:06Z
 Jaden Akins,New York Knicks,Day-To-Day,GTD,Ankle,2026-12-06,,2026-12-05T16:09Z
-Ajay Mitchell,Oklahoma City Thunder,Day-To-Day,GTD,Undisclosed,2026-12-06,"Mitchell (undisclosed) did not return to Wednesday's 119-111 loss to the Nets. He finished with 13 points (5-11 FG, 1-4 3Pt, 2-2 FT), two rebounds and four assists over 31 minutes.",2026-12-03T04:05Z
 Jaylin Williams,Oklahoma City Thunder,Out,OUT,Back Spasms,2026-12-10,Williams (back) is listed as out for Wednesday's game against Brooklyn.,2026-12-01T23:35Z
 Jalen Williams,Oklahoma City Thunder,Out,OUT,Leg Fracture,2027-03-02,"Williams (ankle) has been ruled out for Monday's game against the Pacers, according to the NBA's official injury report.",2026-11-23T18:43Z
 Thomas Sorber,Oklahoma City Thunder,Out,OUT,Knee,2027-01-31,"Sorber underwent an arthroscopic knee procedure Tuesday to address inflammation at the patellofemoral joint in his right knee, and he's expected to return to on-court activities in 6-8 weeks, Steve McGehee of News 9 Oklahoma City reports.",2026-11-18T00:01Z
@@ -71,7 +70,7 @@ Paolo Banchero,Orlando Magic,Out,OUT,Ankle Sprain,2026-12-14,"Banchero (ankle) i
 Dean Wade,Philadelphia 76ers,Out,OUT,Hamstring,2026-12-12,Wade (hamstring) has been ruled out for Friday's game against Atlanta.,2026-12-03T22:07Z
 Jaylen Brown,Philadelphia 76ers,Out,OUT,Hamstring,2026-12-12,Brown (hamstring) is out for Friday's game against Atlanta.,2026-12-03T22:04Z
 Ariel Hukporti,Philadelphia 76ers,Out,OFS,Achilles Surgery,2027-10-01,"Hukporti has sustained a season-ending ruptured right Achilles tendon, per Shams Charania of ESPN.",2026-10-06T19:17Z
-Dejounte Murray,Phoenix Suns,Out,GTD,Ankle,2026-12-06,"The Pelicans traded Murray (ankle), a second-round pick and a second-round pick swap to Phoenix in exchange for Jalen Green (illness), Shams Charania of ESPN reports.",2026-12-03T05:32Z
+Dejounte Murray,Phoenix Suns,Out,GTD,Not Injury Related,2026-12-06,Murray is questionable for Sunday's game against the Rockets due to return to competition reconditioning.,2026-12-05T23:29Z
 Mark Williams,Phoenix Suns,Out,OUT,Shoulder Surgery,2027-02-03,"Williams underwent surgery Thursday to repair a torn labrum in his left shoulder and will miss an extended period of time, Shams Charania of ESPN reports.",2026-09-11T16:03Z
 Jrue Holiday,Portland Trail Blazers,Out,OUT,Shoulder Soreness,2026-12-08,Holiday (shoulder) has been ruled out for Saturday's game against the Grizzlies.,2026-12-05T21:00Z
 Yang Hansen,Portland Trail Blazers,Out,OUT,Ankle Sprain,2026-12-12,Hansen (ankle) is out for Saturday's game against the Grizzlies.,2026-12-05T01:11Z
@@ -85,8 +84,8 @@ Jayden Quaintance,San Antonio Spurs,Out,OUT,Knee Surgery,2026-12-13,Quaintance (
 RJ Barrett,Toronto Raptors,Out,OUT,Hamstring Strain,2026-12-13,"Head coach Darko Rajakovic said Saturday that Barrett (hamstring) is progressing well in his recovery but still has a few more steps to complete before being cleared to play, Michael Grange of Sportsnet.ca reports.",2026-12-05T17:57Z
 Kawhi Leonard,Toronto Raptors,Out,OUT,Knee Inflammation,2026-12-13,"Leonard (knee) is expected to return in the coming weeks, per Shams Charania of ESPN.",2026-12-04T20:43Z
 Trayce Jackson-Davis,Toronto Raptors,Day-To-Day,GTD,Ankle Sprain,2026-12-07,"Jackson-Davis (ankle) won't return to Wednesday's game against the Spurs, Josh Lewenberg of TSN.ca reports.",2026-12-03T05:54Z
+Svi Mykhailiuk,Utah Jazz,Out,OUT,Calf Strain,2026-12-10,Mykhailiuk (calf) has been ruled out for Sunday's game against the Bucks.,2026-12-06T00:07Z
 Josh Green,Utah Jazz,Out,OUT,Ankle Sprain,2026-12-16,"Green's sprained right ankle is scheduled for re-evaluation in roughly 10 days, Eric Spyropoulos of the Jazz's official site reports.",2026-12-05T21:34Z
-Svi Mykhailiuk,Utah Jazz,Out,GTD,Calf Strain,2026-12-06,Mykhailiuk (calf) has been ruled out for Thursday's game against Portland.,2026-12-03T01:05Z
 Lauri Markkanen,Utah Jazz,Out,OUT,Hand Fracture,2027-01-04,"Markkanen has been diagnosed with a non-displaced fracture in his right hand and will be sidelined for at least one month, Shams Charania of ESPN reports.",2026-11-11T18:22Z
 Jaren Jackson Jr.,Utah Jazz,Out,OUT,Knee,2026-12-14,"Jackson has been diagnosed with a torn MCL in his right knee and will be sidelined for 6-to-8 weeks, per Shams Charania of ESPN.",2026-10-27T19:25Z
 Deandre Ayton,Washington Wizards,Day-To-Day,GTD,Illness,2026-12-06,Ayton (illness) is listed as questionable for Sunday's game against the Knicks.,2026-12-05T21:48Z
