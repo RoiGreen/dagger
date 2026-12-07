@@ -498,6 +498,24 @@ table.dboard td.editing { outline: 2px solid var(--accent); outline-offset: -3px
 .recbar .rq { display: inline-block; direction: ltr; }
 .recbar .rcat { margin-inline-end: 14px; }
 .recbar .up { color: var(--pos); font-weight: 700; } .recbar .dn { color: var(--neg); font-weight: 700; }
+.sugx { font-size: .84rem; color: var(--muted); margin: -4px 0 10px; }
+.sugbox { margin: 4px 0 12px; }
+.sugh { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.sugbtn { font-weight: 800; padding: 7px 16px; border-radius: 8px; border: 1px solid var(--accent, #e8702a); background: var(--accent, #e8702a); color: #fff; cursor: pointer; }
+.sugbtn:disabled { opacity: .55; cursor: default; }
+.sugh small { color: var(--muted); }
+.suglist { display: grid; gap: 8px; margin-top: 10px; }
+.sugcard { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; align-items: center; border: 1px solid var(--line); border-inline-start: 5px solid var(--rc); border-radius: 10px; background: var(--surface); padding: 8px 12px; }
+.sugcard .rg { font-family: var(--font-num); font-weight: 800; font-size: 1.5rem; line-height: 1; color: var(--rc); text-align: center; min-width: 54px; }
+.sugcard .rg small { display: block; font-size: .68rem; color: var(--muted); font-weight: 700; margin-top: 3px; }
+.sugt { font-weight: 700; margin-bottom: 3px; }
+.sugk { display: inline-block; font-size: .74rem; font-weight: 800; border: 1px solid var(--line); border-radius: 6px; padding: 1px 6px; margin-inline-end: 6px; color: var(--muted); }
+.sugar { margin: 0 6px; color: var(--muted); }
+.sugcard ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 1px; font-size: .84rem; }
+.sugcard .rq { display: inline-block; direction: ltr; }
+.sugcard .up { color: var(--pos); font-weight: 700; } .sugcard .dn { color: var(--neg); font-weight: 700; }
+.sugload { white-space: nowrap; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--line); background: transparent; color: var(--ink); cursor: pointer; font-weight: 700; }
+@media (max-width: 640px) { .sugcard { grid-template-columns: auto minmax(0, 1fr); } .sugload { grid-column: 1 / -1; } }
 .cmpchips .empty { display: block; background: none; color: var(--muted); }
 .cmpside h3 { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .foldbtn { border: 0; background: none; color: var(--muted); font: inherit; font-size: .82rem; font-weight: 600; cursor: pointer; padding: 0; }
@@ -2029,6 +2047,7 @@ table.box.titab tr.punted td { opacity: .4; }
           </div>
         </div>
         <datalist id="cmpSwList"></datalist>
+        <div id="cmpSug" class="sugbox" hidden></div>
         <div id="cmpOut"></div>
       </section>
 
@@ -4441,6 +4460,8 @@ function renderCmp() {
   const c = st.cmp, M = CMP_MODES[c.mode];
   for (const b of document.querySelectorAll("[data-cmpmode]")) b.setAttribute("aria-pressed", b.dataset.cmpmode === c.mode);
   document.querySelector("#viewCmp .cmpsides").hidden = !!M.league;
+  const sugBox = $("cmpSug");
+  sugBox.hidden = c.mode !== "trade";
   if (M.league) {
     // the pickup checked in the pickup mode, while it still fits the rosters (not made yet, the released still there)
     $("cmpOut").innerHTML = leagueTable(checkedMoves());
@@ -4458,6 +4479,7 @@ function renderCmp() {
     c.b = c.b.filter((id) => !inA.has(id));
   }
   renderCmpSide("a"); renderCmpSide("b");
+  if (c.mode === "trade") sugBox.innerHTML = sugPanel();
   $("cmpSwap").hidden = !!M.pickup;
   let LA = cmpPlayers("a"), LB = cmpPlayers("b");
   const out = $("cmpOut");
@@ -4562,10 +4584,11 @@ function renderCmp() {
   else if (c.mode === "trade") {
     const ta = c.tta != null && c.tta !== "" && !isNaN(Number(c.tta)) ? Number(c.tta) : null;
     const tb = c.ttb != null && c.ttb !== "" && !isNaN(Number(c.ttb)) ? Number(c.ttb) : null;
-    const give = cmpBase("a").map((p) => p.id), get = cmpBase("b").map((p) => p.id), mv = [];
-    if (ta != null) mv.push({ t: ta, out: [...give, ...(c.drops || []).map((d) => d.id)], inn: [...get, ...(c.adds || [])] });
-    if (tb != null && tb !== ta) mv.push({ t: tb, out: get, inn: give });
-    recRow = moveGrade("trade", LA, LB, ta, mv);
+    // a suggested trade keeps its roster moves: my side's release / free agent / player back from IL count in its grade
+    const xs = tradeExtras2(ta, tb), mineX = xs.filter((m) => m.t === ta && m.kind !== "il" && m.kind !== "back");
+    const P = (ids) => ids.map((id) => PLAYER_BY_ID.get(id)).filter(Boolean);
+    recRow = moveGrade("trade", [...LA, ...P(mineX.flatMap((m) => m.out))], [...LB, ...P(mineX.flatMap((m) => m.inn))], ta, tradeMoves(ta, tb));
+    if (xs.length) recRow += `<div class="sugx">כולל: ${xs.map(extraLine).join(" · ")}</div>`;
   }
   out.innerHTML = `${recRow}
     <div class="faceoff">
@@ -4663,11 +4686,167 @@ function tradeImpact() {
   const ta = c.tta != null && c.tta !== "" && !isNaN(Number(c.tta)) ? Number(c.tta) : null;
   const tb = c.ttb != null && c.ttb !== "" && !isNaN(Number(c.ttb)) ? Number(c.ttb) : null;
   if (ta == null && tb == null) return "";
-  const give = cmpBase("a").map((p) => p.id), get = cmpBase("b").map((p) => p.id);
-  const moves = [];
-  if (ta != null) moves.push({ t: ta, out: [...give, ...(c.drops || []).map((d) => d.id)], inn: [...get, ...(c.adds || [])] });
-  if (tb != null && tb !== ta) moves.push({ t: tb, out: get, inn: give });
-  return teamImpact(moves, "השפעה על הקבוצות");
+  return teamImpact(tradeMoves(ta, tb), "השפעה על הקבוצות");
+}
+// The trade's moves team by team, with the roster moves a suggested trade came with (a free agent added, a player
+// back from IL, a release or an IL move) while they still fit the rosters
+const sugKey = (give, get) => `${[...give].sort().join(",")}>${[...get].sort().join(",")}`;
+function tradeExtras2(ta, tb) {
+  const c = st.cmp, x = c.sugx;
+  if (!x || x.ta !== ta || x.tb !== tb || x.k !== sugKey(c.a, c.b)) return [];
+  const drafted = new Set(picks.map((q) => q.id));
+  const fits = x.mv.every((m) => m.out.every((id) => rosterOf(m.t).some((p) => p.id === id))
+    && m.inn.every((id) => (m.kind === "back" ? ilOf(m.t).has(id) : !drafted.has(id) && !mine.has(id))));
+  return fits ? x.mv : [];
+}
+function tradeMoves(ta, tb) {
+  const give = cmpBase("a").map((p) => p.id), get = cmpBase("b").map((p) => p.id), mv = [];
+  if (ta != null) mv.push({ t: ta, out: give, inn: get });
+  if (tb != null && tb !== ta) mv.push({ t: tb, out: get, inn: give });
+  // a player back from IL would come back anyway (for the team's weakest): left out of the trade's effect
+  return [...mv, ...tradeExtras2(ta, tb).filter((m) => m.kind !== "back").map((m) => ({ t: m.t, out: m.out, inn: m.inn }))];
+}
+// the roster moves around a trade, in words: "Ball Hogs מוסיפים את X מהשוק החופשי"
+function extraLine(m) {
+  const p = PLAYER_BY_ID.get(m.kind === "drop" || m.kind === "il" ? m.out[0] : m.inn[0]);
+  if (!p) return "";
+  const nm = `<bdi class="pcl" data-pcard="${p.id}">${esc(p.name)}</bdi>`, tn = `<b>${esc(teamName(m.t))}</b>`;
+  return m.kind === "fa" ? `${tn}: מקום שמתפנה בסגל, מוסיפים את ${nm} מהשוק החופשי`
+    : m.kind === "back" ? `${tn}: מקום שמתפנה בסגל, ${nm} חוזר מה־IL${PLAYER_BY_ID.get(m.base?.out[0]) ? ` בלי לשחרר את <bdi>${esc(PLAYER_BY_ID.get(m.base.out[0]).name)}</bdi>` : ""}`
+    : m.kind === "il" ? `${tn}: כדי לפנות מקום, ${nm} עובר ל־IL`
+    : `${tn}: כדי לפנות מקום, משחררים את ${nm}`;
+}
+
+// ---------- trade suggestions ----------
+// Trades between the two teams picked: 1 for 1, 2 for 1 and 1 for 2. A side that gets fewer players than it gives
+// fills the spot (the best free agent for its categories, or a player back from IL); a side that gets more clears a
+// spot (moves an injured player to IL, or releases its weakest). Each team is scored on the whole picture: season value
+// (Z above a free agent; FPTS in a points league) and its places in the league's categories on the power ranking's
+// numbers. Only trades the other side gains from too (or barely loses) are offered: ones it would turn down are not.
+let TRADE_SUG = null;  // { key, list }
+const sugStateKey = (ta, tb) => `${ta}|${tb}|${st.fmt}|${st.mode}|${[...st.punts].join()}|${picks.length}|${[...mine].length}|${JSON.stringify([st.il?.[ta], st.ilp?.[ta], st.il?.[tb], st.ilp?.[tb]])}`;
+function tradeSuggest(ta, tb) {
+  const pts = st.fmt === "pts";
+  const W = pts ? null : weeklyRanks();
+  const sel = W ? lgRoundOf(W) : null, snap0 = W ? W.R[sel] : null;
+  const P0 = snap0 ? snapPlaces(snap0) : null;
+  const cats = CATS.filter((k) => !st.punts.has(k.k));
+  const val = (p) => (pts ? (p.F?.[st.mode] ?? 0) / 8 : (zOf(p)?.total ?? -99) - AVAIL_LEVEL);
+  const soon = shiftDay(etDay(new Date()), 7);
+  const ok = (p) => p && p.L && !IL_OUT.has(p.hurt?.s) && rotChance(p) >= 0.5;
+  const act = (t) => rosterOf(t).filter((p) => !ilOf(t).has(p.id));
+  // on IL now but playing again within a week (or not listed OUT any more)
+  const back = (t) => rosterOf(t).filter((p) => ilOf(t).has(p.id) && p.L && (!IL_OUT.has(p.hurt?.s) || (p.hurt?.ret && p.hurt.ret <= soon)));
+  const drafted = new Set(picks.map((x) => x.id));
+  const fa = players.filter((p) => p.team26 && !drafted.has(p.id) && !mine.has(p.id) && ok(p)).sort((a, b) => val(b) - val(a)).slice(0, 8);
+  const sum = (ids) => ids.reduce((a, id) => a + val(PLAYER_BY_ID.get(id)), 0);
+  const clamp = (x, m) => Math.max(-m, Math.min(m, x));
+  // a team's gain from all the moves: season value (an IL move costs nothing there) and Roto points in the league
+  // A player back from IL would come back anyway, the team's weakest released for him: the trade's gain there is only
+  // keeping that player. So such a team is measured from that state (he in, the weakest out), not from today's.
+  const score = (mv, t) => {
+    let dV = 0;
+    for (const m of mv) if (m.t === t && m.kind !== "il") dV += m.kind === "back" ? sum(m.base.out) : sum(m.inn) - sum(m.out);
+    let dR = 0, cat = [];
+    if (snap0) {
+      const P1 = snapPlaces(snapWithMoves(snap0, sel, mv))[t];
+      const bm = mv.filter((m) => m.t === t && m.base).map((m) => m.base);
+      const Pb = bm.length ? snapPlaces(snapWithMoves(snap0, sel, bm))[t] : P0[t];
+      cat = cats.map((k) => ({ l: k.l, d: P1[`p_${k.k}`] - Pb[`p_${k.k}`] }));
+      dR = cat.reduce((a, x) => a + x.d, 0);
+    }
+    return { dV, dR, cat, s: 0.9 * clamp(dV, 4) + 0.35 * clamp(dR, 6) };
+  };
+  // the roster move a team makes around the trade: the best of its options for itself
+  const balance = (t, mv, diff, usedFa) => {
+    if (!diff) return null;
+    const m0 = mv.filter((m) => m.t === t), outIds = new Set(m0.flatMap((m) => m.out)), inIds = new Set(m0.flatMap((m) => m.inn));
+    let opts;
+    const stay = act(t).filter((p) => !outIds.has(p.id));
+    // the ones a team would release: healthy players, the weakest first (an injured one goes to IL, not out)
+    const weak = stay.filter((p) => !p.hurt).sort((a, b) => val(a) - val(b));
+    if (diff > 0) {
+      const toIl = stay.filter((p) => ilRoom(p, t)).map((p) => ({ t, kind: "il", out: [p.id], inn: [] }));
+      opts = [...toIl, ...weak.slice(0, 2).map((p) => ({ t, kind: "drop", out: [p.id], inn: [] }))];
+    } else {
+      opts = [...(weak.length ? back(t) : []).map((p) => ({ t, kind: "back", out: [], inn: [p.id], base: { t, out: [weak[0].id], inn: [p.id] } })),
+        ...fa.filter((p) => !usedFa.has(p.id) && !inIds.has(p.id)).map((p) => ({ t, kind: "fa", out: [], inn: [p.id] }))];
+    }
+    let best = null, bs = -Infinity;
+    for (const o of opts) { const s = score([...mv, o], t).s; if (s > bs) { bs = s; best = o; } }
+    return best;
+  };
+  const top = (t) => act(t).filter(ok).sort((a, b) => val(b) - val(a)).slice(0, 10);
+  const TA = top(ta), TB = top(tb);
+  const pairs = (L) => L.flatMap((p, i) => L.slice(i + 1).map((q) => [p, q]));
+  const shapes = [["1-1", TA.map((p) => [p]), TB.map((p) => [p])], ["2-1", pairs(TA), TB.map((p) => [p])], ["1-2", TA.map((p) => [p]), pairs(TB)]];
+  const found = [];
+  for (const [kind, GA, GB] of shapes) {
+    for (const g of GA) for (const r of GB) {
+      const give = g.map((p) => p.id), get = r.map((p) => p.id);
+      // a quick screen on value alone (an empty spot is worth a free agent, about 0) before the whole picture
+      const v = sum(get) - sum(give);
+      if (v < -1 || v > 2.5) continue;
+      const mv = [{ t: ta, out: give, inn: get }, { t: tb, out: get, inn: give }];
+      const diff = get.length - give.length;  // > 0: my side gets more and clears a spot; the other side fills one
+      const xa = balance(ta, mv, diff, new Set());
+      if (xa) mv.push(xa);
+      const xb = balance(tb, mv, -diff, new Set(xa ? xa.inn : []));
+      if (xb) mv.push(xb);
+      const A = score(mv, ta), B = score(mv, tb);
+      if (A.s < 0.35 || B.s < -0.25) continue;
+      found.push({ kind, give, get, extra: [xa, xb].filter(Boolean), A, B, rank: A.s + 0.3 * Math.min(B.s, 1) });
+    }
+  }
+  // the best of each shape, no player received twice within a shape
+  const out = [];
+  for (const kind of ["1-1", "2-1", "1-2"]) {
+    const seen = new Set();
+    for (const f of found.filter((x) => x.kind === kind).sort((a, b) => b.rank - a.rank)) {
+      const k = f.get.join(",");
+      if (seen.has(k)) continue;
+      seen.add(k); out.push(f);
+      if (seen.size >= 3) break;
+    }
+  }
+  return out.sort((a, b) => b.rank - a.rank);
+}
+function sugPanel() {
+  const c = st.cmp;
+  const ta = c.tta != null && c.tta !== "" && !isNaN(Number(c.tta)) ? Number(c.tta) : null;
+  const tb = c.ttb != null && c.ttb !== "" && !isNaN(Number(c.ttb)) ? Number(c.ttb) : null;
+  const can = ta != null && tb != null && ta !== tb;
+  const head = `<div class="sugh"><button type="button" class="sugbtn" data-sugrun="1"${can ? "" : " disabled"}>הצע טרייד</button>
+    <small>${can ? `טריידים בין ${esc(teamName(ta))} ל־${esc(teamName(tb))}: 1 תמורת 1, 2 תמורת 1 ו־1 תמורת 2, כולל המקום שמתפנה בסגל (שחקן חופשי או חזרה מה־IL)` : "בחר שתי קבוצות"}</small></div>`;
+  if (!can || !TRADE_SUG || TRADE_SUG.key !== sugStateKey(ta, tb)) return head;
+  if (!TRADE_SUG.list.length) return head + `<p class="munote nopick">לא נמצא טרייד שמשפר את ${esc(teamName(ta))} בלי שהצד השני יפסיד. נסה קבוצה אחרת</p>`;
+  const pts = st.fmt === "pts";
+  const nm = (id) => { const p = PLAYER_BY_ID.get(id); return p ? `<bdi class="pcl" data-pcard="${p.id}">${esc(p.name)}</bdi>` : ""; };
+  // each number with its unit in one left-to-right piece: "Roto +6.0", "−1.5 Z"
+  const sg = (x, f, pre, post) => `<span class="rq" dir="ltr">${pre}<span class="${x >= 0 ? "up" : "dn"}">${x >= 0 ? "+" : "−"}${f(Math.abs(x))}</span>${post}</span>`;
+  const side = (S) => (pts ? sg(S.dV * 8, fmt1, "", " FPTS") : `${sg(S.dV, (v) => v.toFixed(1), "", " Z")} · ${sg(S.dR, (v) => v.toFixed(1), "Roto ", "")}`);
+  const catsOf = (S) => {
+    const up = S.cat.filter((x) => x.d > 0.25).sort((a, b) => b.d - a.d).slice(0, 3).map((x) => x.l), dn = S.cat.filter((x) => x.d < -0.25).sort((a, b) => a.d - b.d).slice(0, 3).map((x) => x.l);
+    return (up.length ? ` · <span class="up">עולה</span> <span class="rq">${up.join(", ")}</span>` : "") + (dn.length ? ` · <span class="dn">יורד</span> <span class="rq">${dn.join(", ")}</span>` : "");
+  };
+  const cards = TRADE_SUG.list.map((f, i) => {
+    const g = Math.max(1, Math.min(10, Math.round((5.5 + f.A.s) * 2) / 2));
+    const rc = g >= 6.5 ? "var(--pos)" : g >= 5 ? "#e0a100" : "var(--neg)";
+    return `<div class="sugcard" style="--rc:${rc}">
+      <div class="rg">${g % 1 ? g.toFixed(1) : g}<small>מתוך 10</small></div>
+      <div class="sugbody">
+        <div class="sugt"><span class="sugk">${f.kind === "1-1" ? "1 תמורת 1" : f.kind === "2-1" ? "נותן 2 · מקבל 1" : "נותן 1 · מקבל 2"}</span>
+          נותן ${f.give.map(nm).join(" + ")} <b class="sugar">⇄</b> מקבל ${f.get.map(nm).join(" + ")}</div>
+        <ul>
+          <li>${esc(teamName(ta))}: ${side(f.A)}${pts ? "" : catsOf(f.A)}</li>
+          <li>${esc(teamName(tb))}: ${side(f.B)}${pts ? "" : catsOf(f.B)}</li>
+          ${f.extra.map((m) => `<li>${extraLine(m)}</li>`).join("")}
+        </ul>
+      </div>
+      <button type="button" class="sugload" data-sugload="${i}">בדוק בהשוואה</button>
+    </div>`;
+  }).join("");
+  return head + `<div class="suglist">${cards}</div>`;
 }
 // The teams a move changes, before and after, in the round the power ranking shows: the same totals and places as there.
 // moves: [{ t, out: [ids], inn: [ids] }]
@@ -5091,6 +5270,20 @@ $("viewCmp").addEventListener("click", (e) => {
   else if (t.dataset.cmpundoadd) { const [side, id] = t.dataset.cmpundoadd.split(":"); c.sw[side] = c.sw[side].filter(([o, i]) => !(o == null && i === Number(id))); }
   else if (t.dataset.cmpdrop) { const [side, id] = t.dataset.cmpdrop.split(":"); c.sw[side] = [...c.sw[side].filter(([o]) => o !== Number(id)), [Number(id), null]]; }
   else if (t.dataset.cmpswreset) c.sw[t.dataset.cmpswreset] = [];
+  else if (t.dataset.sugrun) {
+    const ta = Number(c.tta), tb = Number(c.ttb);
+    t.disabled = true; t.textContent = "מחשב…";
+    // let the button show "מחשב…" before the search runs
+    return setTimeout(() => { TRADE_SUG = { key: sugStateKey(ta, tb), list: tradeSuggest(ta, tb) }; renderCmp(); }, 30);
+  }
+  else if (t.dataset.sugload) {
+    const f = TRADE_SUG?.list[Number(t.dataset.sugload)];
+    if (!f) return;
+    c.a = [...f.give]; c.b = [...f.get]; c.fold = { a: false, b: false };
+    c.sugx = { ta: Number(c.tta), tb: Number(c.ttb), k: sugKey(f.give, f.get), mv: f.extra };
+    saveSettings(); renderCmp();
+    return $("cmpOut").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
   else return;
   saveSettings(); renderCmp();
 });
