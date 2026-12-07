@@ -1,4 +1,4 @@
-Pulled 2026-12-07 08:16 UTC
+Pulled 2026-12-07 09:00 UTC
 Rosters: 526 players on a 2026-27 team
 Schedule: 1298 games
 Headshots: 0 new, 0 unavailable, 659 cached
@@ -9,5 +9,5 @@ Pre Season: 67 games, 1990 player lines, 2026-10-03 to 2026-10-16 (12 games on 2
 Pre Season advanced: 589 players (12 from per-game logs), 31 teams
 Regular Season: 336 games, 7423 player lines, 2026-10-20 to 2026-12-06 (7 games on 2026-12-06)
 Regular Season advanced: 491 players (0 from per-game logs), 30 teams
-Starting lineups: 403 games (14 new)
+Starting lineups: 403 games (0 new)
 Birth dates: 659 (0 new)
