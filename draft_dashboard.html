@@ -4869,7 +4869,7 @@ function teamImpact(moves, title) {
   };
   return `<section class="cmpsec"><h3 class="ctr">${title}</h3>
     <div class="lgweek"><small>${esc(roundLabel(sel))}</small></div>
-    <div class="tigrid">${moves.map((m) => card(m.t)).join("")}</div>
+    <div class="tigrid">${[...new Set(moves.map((m) => m.t))].map(card).join("")}</div>
   </section>`;
 }
 
