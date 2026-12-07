@@ -53,6 +53,12 @@ def main() -> None:
     # The data files and the built pages are made again by this run: a copy left over from a run that stopped half way
     # (or a pull that stopped on a conflict over them) is dropped first, so it can never block the pull again.
     # Hand edits elsewhere (the template, the scripts) are kept by the autostash.
+    # A git that crashed (or was cut off by OneDrive / sleep) leaves .git/index.lock behind, and every later git call
+    # fails on it. A lock over 30 minutes old belongs to no running git: it goes.
+    lock = HERE / ".git" / "index.lock"
+    if lock.exists() and datetime.now().timestamp() - lock.stat().st_mtime > 1800:
+        lock.unlink()
+        log("removed a stale .git/index.lock")
     subprocess.run(["git", "reset", "-q"], cwd=HERE, env=ENV, creationflags=NO_WINDOW)
     subprocess.run(["git", "checkout", "-q", "--", "nba_2026_27", "docs", "draft_dashboard.html",
                     "nba_2025_26/schedule_2026_27.csv"], cwd=HERE, env=ENV, creationflags=NO_WINDOW)
