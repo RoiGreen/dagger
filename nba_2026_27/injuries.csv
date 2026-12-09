@@ -38,8 +38,8 @@ Bradley Beal,LA Clippers,Out,OUT,Knee Inflammation,2026-12-31,"Beal (knee) will 
 Jordan Miller,LA Clippers,Out,OUT,Shoulder Surgery,2027-03-02,"Miller underwent surgery Wednesday to repair a torn left rotator cuff and will be re-evaluated in six months, per Law Murray of The Athletic.",2026-08-26T20:04Z
 Luka Doncic,Los Angeles Lakers,Day-To-Day,GTD,Calf,2026-12-10,"Doncic (calf) did not practice Tuesday, Dan Woike of The Athletic reports.",2026-12-08T20:48Z
 Austin Reaves,Los Angeles Lakers,Day-To-Day,GTD,Heel,2026-12-10,"Reaves (heel) did not practice Tuesday, according to Benjamin Royer of The Orange County Register.",2026-12-08T20:43Z
-Jerami Grant,Memphis Grizzlies,Out,OUT,Calf Strain,2026-12-11,Grant (calf) has been ruled out for Tuesday's game against the Spurs.,2026-12-09T01:36Z
-Ty Jerome,Memphis Grizzlies,Out,OUT,Hamstring Strain,2026-12-11,Jerome (hamstring) has been ruled out for Tuesday's game against the Spurs.,2026-12-08T17:55Z
+Ty Jerome,Memphis Grizzlies,Day-To-Day,GTD,Hamstring Strain,2026-12-12,Jerome (hamstring) has been ruled out for Tuesday's game against the Spurs.,2026-12-09T05:33Z
+Jerami Grant,Memphis Grizzlies,Out,GTD,Calf Strain,2026-12-12,Grant (calf) has been ruled out for Tuesday's game against the Spurs.,2026-12-09T01:36Z
 Cameron Boozer,Memphis Grizzlies,Out,OUT,Ankle Sprain,2026-12-21,"Boozer (ankle) will be re-evaluated in four weeks, Brett Siegel of ClutchPoints.com reports.",2026-11-23T23:07Z
 GG Jackson,Memphis Grizzlies,Out,OUT,Foot Surgery,2027-01-18,Jackson underwent a procedure Wednesday to repair a broken fifth metatarsal in his left foot. He is expected to recover fully and will be re-evaluated in approximately three months.,2026-11-17T23:18Z
 Richie Saunders,Memphis Grizzlies,Out,OUT,Knee Surgery,2027-01-18,"Saunders signed a two-way contract with the Grizzlies on Saturday, Shams Charania of ESPN reports.",2026-11-07T17:24Z
@@ -55,7 +55,7 @@ Karlo Matkovic,New Orleans Pelicans,Day-To-Day,GTD,Achilles Soreness,2026-12-10,
 Bennedict Mathurin,New Orleans Pelicans,Day-To-Day,GTD,Foot,2026-12-10,Mathurin (foot) has been ruled out for Monday's game against the Warriors.,2026-12-08T15:13Z
 Julian Reese,New Orleans Pelicans,Day-To-Day,GTD,Knee,2026-12-11,"The Pelicans transferred Reese from the G League's Laketown Squadron, and he will be available for New Orleans' game against the Warriors on Monday.",2026-11-25T16:11Z
 OG Anunoby,New York Knicks,Day-To-Day,GTD,Hamstring Soreness,2026-12-10,"Anunoby practiced Tuesday and is also expected to practice Wednesday, per Ian Begley of SportsNet New York.",2026-12-08T19:45Z
-Dalton Knecht,New York Knicks,Day-To-Day,GTD,Knee,2026-12-08,"Knecht ended Wednesday's 135-105 win over the Bulls with 10 points (4-6 FG, 2-4 3Pt), seven rebounds, one assist and one block in 16 minutes.",2026-12-07T16:31Z
+Dalton Knecht,New York Knicks,Day-To-Day,GTD,Knee,2026-12-11,"Knecht ended Wednesday's 135-105 win over the Bulls with 10 points (4-6 FG, 2-4 3Pt), seven rebounds, one assist and one block in 16 minutes.",2026-12-07T16:31Z
 Jordan Clarkson,New York Knicks,Out,GTD,Foot Plantar Fasciitis,2026-12-10,Clarkson (foot) has been ruled out for Sunday's game against Washington.,2026-12-05T22:13Z
 Jaylin Williams,Oklahoma City Thunder,Out,GTD,Back Spasms,2026-12-10,Williams (back) is listed as out for Wednesday's game against Brooklyn.,2026-12-01T23:35Z
 Jalen Williams,Oklahoma City Thunder,Out,OUT,Leg Fracture,2027-03-02,"Williams (ankle) has been ruled out for Monday's game against the Pacers, according to the NBA's official injury report.",2026-11-23T18:43Z
@@ -78,9 +78,10 @@ Vit Krejci,Portland Trail Blazers,Out,OUT,Ankle,2027-01-12,"Krejci underwent sur
 Shaedon Sharpe,Portland Trail Blazers,Out,OUT,Knee Surgery,2027-03-02,"Sharpe suffered a torn meniscus in his knee and is expected to miss six months, per Shams Charania of ESPN.",2026-08-24T20:23Z
 Zach LaVine,Sacramento Kings,Out,OUT,Knee Soreness,2026-12-16,"LaVine (knee) remains sidelined for at least two more weeks after an MRI revealed patellofemoral pain, James Ham of ESPN 1320 Sacramento reports.",2026-12-02T22:46Z
 Ben Simmons,Sacramento Kings,Out,OFS,Achilles Surgery,2027-10-01,"Simmons underwent successful surgery Tuesday to repair a torn right Achilles tendon, James Ham of ESPN 1320 Sacramento reports.",2026-10-21T04:22Z
-Dylan Harper,San Antonio Spurs,Day-To-Day,GTD,Ankle,2026-12-13,"Harper (ankle) will not return to Tuesday's game against the Grizzlies, Vanessa Richardson of ESPN reports. He'll finish with five points (2-3 FG, 0-1 3Pt, 1-1 FT), one rebound and one steal in eight minutes.",2026-12-09T03:43Z
-Luke Kornet,San Antonio Spurs,Out,OUT,Personal,2026-12-11,"Kornet (personal) is out for Tuesday's game against Memphis, Jared Weiss of The Athletic reports.",2026-12-08T18:19Z
-Tobias Harris,San Antonio Spurs,Out,OUT,Calf Strain,2026-12-13,"Harris (calf) is out for Tuesday's game against Memphis, Paul Garcia of ProjectSpurs.com reports.",2026-12-07T22:59Z
+Luke Kornet,San Antonio Spurs,Day-To-Day,GTD,Personal,2026-12-11,"Kornet (personal) is out for Tuesday's game against Memphis, Jared Weiss of The Athletic reports.",2026-12-09T05:33Z
+Keldon Johnson,San Antonio Spurs,Day-To-Day,GTD,Hamstring,2026-12-11,"Johnson (hamstring) won't return to Tuesday's game against Memphis, Michael C. Wright of ESPN.com reports. He'll finish with six points (2-8 FG, 0-2 3Pt, 2-2 FT), two rebounds, one assist and one steal in 16 minutes.",2026-12-09T05:03Z
+Dylan Harper,San Antonio Spurs,Day-To-Day,GTD,Ankle,2026-12-11,"Harper (ankle) will not return to Tuesday's game against the Grizzlies, Vanessa Richardson of ESPN reports. He'll finish with five points (2-3 FG, 0-1 3Pt, 1-1 FT), one rebound and one steal in eight minutes.",2026-12-09T03:43Z
+Tobias Harris,San Antonio Spurs,Out,GTD,Calf Strain,2026-12-11,"Harris (calf) is out for Tuesday's game against Memphis, Paul Garcia of ProjectSpurs.com reports.",2026-12-07T22:59Z
 Jayden Quaintance,San Antonio Spurs,Out,OUT,Knee Surgery,2026-12-13,Quaintance (knee) has been ruled out for Friday's game against the Mavericks.,2026-12-03T23:20Z
 RJ Barrett,Toronto Raptors,Out,GTD,Hamstring,2026-12-10,"Barrett (hamstring) has been ruled out for Monday's game against the Hornets, Blake Murphy of Sportsnet.ca reports.",2026-12-07T22:57Z
 Trayce Jackson-Davis,Toronto Raptors,Out,OUT,Ankle Sprain,2026-12-22,"Jackson-Davis (ankle) will miss at least two weeks, Blake Murphy of Sportsnet.ca reports.",2026-12-07T15:38Z
