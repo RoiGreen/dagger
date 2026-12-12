@@ -225,7 +225,7 @@
 1631245,Jackson,Quenton,quenton-jackson,1610612754,pacers,0,Indiana,Pacers,IND,29,G,6-4,173,Texas A&M,USA,,,,1.0,2022,2026,9.1,3.2,2.6,Season,0
 1628991,Jackson Jr.,Jaren,jaren-jackson-jr,1610612762,jazz,0,Utah,Jazz,UTA,20,F-C,6-10,242,Michigan State,USA,2018.0,1.0,4.0,1.0,2018,2026,16.3,5.0,2.0,Season,0
 1631218,Jackson-Davis,Trayce,trayce-jackson-davis,1610612761,raptors,0,Toronto,Raptors,TOR,32,F,6-9,245,Indiana,USA,2023.0,2.0,57.0,1.0,2023,2026,3.3,2.9,0.5,Season,0
-1642857,Jakucionis,Kasparas,kasparas-jakucionis,1610612749,bucks,0,Milwaukee,Bucks,MIL,25,G,6-5,200,University of Illinois at Urbana?Ch,Lithuania,2025.0,1.0,20.0,1.0,2025,2026,8.3,2.4,3.1,Season,0
+1642857,Jakučionis,Kasparas,kasparas-jakučionis,1610612749,bucks,0,Milwaukee,Bucks,MIL,25,G,6-5,200,Illinois-Urbana-Champaign,Lithuania,2025.0,1.0,20.0,1.0,2025,2026,8.3,2.4,3.1,Season,0
 1642355,James,Bronny,bronny-james,1610612747,lakers,0,Los Angeles,Lakers,LAL,9,G,6-2,210,Southern California,USA,2024.0,2.0,55.0,1.0,2024,2026,1.1,0.0,0.0,Season,0
 2544,James,LeBron,lebron-james,1610612755,sixers,0,Philadelphia,76ers,PHI,23,F,6-9,250,St. Vincent-St. Mary HS (OH),USA,2003.0,1.0,1.0,1.0,2003,2026,17.8,6.8,6.5,Season,0
 1642883,James,Sion,sion-james,1610612766,hornets,0,Charlotte,Hornets,CHA,4,G,6-5,227,Duke,USA,2025.0,2.0,33.0,1.0,2025,2026,5.1,3.7,2.5,Season,0
@@ -291,7 +291,7 @@
 1630544,Mann,Tre,tre-mann,1610612764,wizards,0,Washington,Wizards,WAS,1,G,6-4,178,Florida,USA,2021.0,1.0,18.0,1.0,2021,2026,1.0,0.3,0.4,Season,0
 1643530,Mara,Aday,aday-mara,1610612760,thunder,0,Oklahoma City,Thunder,OKC,15,C,7-3,255,Michigan,Spain,2026.0,1.0,12.0,1.0,2026,2026,10.3,7.7,1.8,Season,0
 1628374,Markkanen,Lauri,lauri-markkanen,1610612762,jazz,0,Utah,Jazz,UTA,23,F-C,7-1,240,Arizona,Finland,2017.0,1.0,7.0,1.0,2017,2026,18.7,6.6,1.8,Season,0
-1642881,Markovic,Bogoljub,bogoljub-markovic,1610612749,bucks,0,Milwaukee,Bucks,MIL,23,F,6-10,210,Serbia,Serbia,2025.0,2.0,47.0,1.0,2026,2026,0.7,1.0,0.3,Season,0
+1642881,Marković,Bogoljub,bogoljub-marković,1610612749,bucks,0,Milwaukee,Bucks,MIL,23,F,6-10,210,Serbia,Serbia,2025.0,2.0,47.0,1.0,2026,2026,0.7,1.0,0.3,Season,0
 1630230,Marshall,Naji,naji-marshall,1610612742,mavericks,0,Dallas,Mavericks,DAL,3,F,6-6,220,Xavier,USA,,,,1.0,2020,2026,10.0,2.5,3.2,Season,0
 1642918,Martin,Alijah,alijah-martin,1610612761,raptors,0,Toronto,Raptors,TOR,55,G,6-2,210,Florida,USA,2025.0,2.0,39.0,1.0,2025,2026,5.0,1.7,0.8,Season,0
 1628997,Martin,Caleb,caleb-martin,1610612742,mavericks,0,Dallas,Mavericks,DAL,16,F,6-5,205,Nevada,USA,,,,1.0,2019,2026,6.6,3.5,2.6,Season,0
@@ -330,7 +330,7 @@
 1630541,Moody,Moses,moses-moody,1610612744,warriors,0,Golden State,Warriors,GSW,4,G,6-5,215,Arkansas,USA,2021.0,1.0,14.0,1.0,2021,2026,,,,Season,0
 1631457,Morales,Alex,alex-morales,1610612753,magic,0,Orlando,Magic,ORL,30,G,6-6,195,Wagner,USA,,,,1.0,2025,2026,1.5,1.8,0.6,Season,1
 1629630,Morant,Ja,ja-morant,1610612757,blazers,0,Portland,Trail Blazers,POR,1,G,6-2,174,Murray State,USA,2019.0,1.0,2.0,1.0,2019,2026,16.8,2.7,4.4,Season,0
-1630530,Murphy III,Trey,trey-murphy-iii,1610612751,nets,0,Brooklyn,Nets,BKN,25,F,6-9,220,Virginia,USA,2021.0,1.0,17.0,1.0,2021,2026,17.3,4.8,2.8,Season,0
+1630530,Murphy III,Trey,trey-murphy-iii,1610612751,nets,0,Brooklyn,Nets,BKN,7,F,6-9,220,Virginia,USA,2021.0,1.0,17.0,1.0,2021,2026,17.3,4.8,2.8,Season,0
 1627749,Murray,Dejounte,dejounte-murray,1610612756,suns,0,Phoenix,Suns,PHX,4,G,6-4,188,Washington,USA,2016.0,1.0,29.0,1.0,2016,2026,13.3,4.3,4.2,Season,0
 1627750,Murray,Jamal,jamal-murray,1610612743,nuggets,0,Denver,Nuggets,DEN,27,G,6-4,215,Kentucky,Canada,2016.0,1.0,7.0,1.0,2016,2026,25.6,4.4,5.3,Season,0
 1631099,Murray,Keegan,keegan-murray,1610612758,kings,0,Sacramento,Kings,SAC,13,F,6-8,225,Iowa,USA,2022.0,1.0,4.0,1.0,2022,2026,11.4,4.9,1.6,Season,0
@@ -374,7 +374,7 @@
 203486,Plumlee,Mason,mason-plumlee,0,,0,,,,,F-C,7-0,254,Duke,USA,2013.0,1.0,22.0,,2013,2026,1.0,1.0,0.5,Season,0
 1641764,Podziemski,Brandin,brandin-podziemski,1610612744,warriors,0,Golden State,Warriors,GSW,2,G,6-4,208,Santa Clara,USA,2023.0,1.0,19.0,1.0,2023,2026,16.6,4.8,3.7,Season,0
 1627751,Poeltl,Jakob,jakob-poeltl,1610612761,raptors,0,Toronto,Raptors,TOR,19,C,7-0,253,Utah,Austria,2016.0,1.0,9.0,1.0,2016,2026,9.9,7.5,2.0,Season,0
-1629673,Poole,Jordan,jordan-poole,1610612751,nets,0,Brooklyn,Nets,BKN,3,G,6-4,200,Michigan,USA,2019.0,1.0,28.0,1.0,2019,2026,12.6,1.7,2.8,Season,0
+1629673,Poole,Jordan,jordan-poole,1610612751,nets,0,Brooklyn,Nets,BKN,12,G,6-4,200,Michigan,USA,2019.0,1.0,28.0,1.0,2019,2026,12.6,1.7,2.8,Season,0
 1641854,Porter Jr.,Craig,craig-porter-jr,1610612739,cavaliers,0,Cleveland,Cavaliers,CLE,9,G,6-1,194,Wichita State,USA,,,,1.0,2023,2026,1.7,2.1,1.6,Season,0
 1629645,Porter Jr.,Kevin,kevin-porter-jr,1610612753,magic,0,Orlando,Magic,ORL,7,G-F,6-5,203,Southern California,USA,2019.0,1.0,30.0,1.0,2019,2026,9.7,4.7,2.7,Season,0
 1629008,Porter Jr.,Michael,michael-porter-jr,1610612740,pelicans,0,New Orleans,Pelicans,NOP,17,F,6-10,232,Missouri,USA,2018.0,1.0,14.0,1.0,2018,2026,20.3,7.0,1.9,Season,0
