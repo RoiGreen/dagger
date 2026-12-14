@@ -5913,7 +5913,10 @@ function planWeek(roster, il, team, swap = null) {
     const dayPast = d <= LOG_END && !MU.pre, autoIL = new Set(st.ilAuto?.[team] || []);
     // the forecast from the week's start: the roster as it was then, all week (moves made later are left out)
     const at = MU.pre ? wk0 : d;
-    const who = roster.filter((p) => (!il.has(p.id) || ((dayPast || MU.pre) && autoIL.has(p.id))) && heldOn(team, p, at) !== false && !(on && p.id === swap.drop && !(sameDay && started(p))));
+    // a player on the IL with a return date comes back into the forecast from that day (taken off the IL then, the
+    // lineup picks him over the weakest); the days before it he stays out
+    const back = (p) => !dayPast && !MU.pre && !!p.hurt?.ret && p.hurt.ret <= d;
+    const who = roster.filter((p) => (!il.has(p.id) || ((dayPast || MU.pre) && autoIL.has(p.id)) || back(p)) && heldOn(team, p, at) !== false && !(on && p.id === swap.drop && !(sameDay && started(p))));
     if (on && !(sameDay && started(swap.add))) who.push(swap.add);
     const guests = [...(MU.pre ? [] : dayGuests(team, d)), ...dayFormer(team, at, roster)].filter((p, i, L) => !who.includes(p) && L.indexOf(p) === i);
     who.push(...guests);
