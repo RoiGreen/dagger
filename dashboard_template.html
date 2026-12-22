@@ -864,6 +864,8 @@ table.dboard tfoot td { font-weight: 700; font-family: var(--font-num); border-t
 .auth-card input { font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 9px 10px; width: 100%; }
 .auth-card .primary { font: inherit; font-weight: 700; border: 0; border-radius: 8px; padding: 10px; cursor: pointer;
   background: var(--accent); color: var(--accent-ink); }
+.auth-card .ghost { font: inherit; font-weight: 600; border: 1px solid var(--line); border-radius: 8px; padding: 9px; cursor: pointer; background: transparent; color: var(--ink); }
+.auth-card .ghost:hover { border-color: var(--accent); }
 .auth-card .primary:disabled { opacity: .6; cursor: wait; }
 .auth-card .linkbtn { border: 0; background: none; color: var(--muted); font: inherit; font-size: .88rem; cursor: pointer; text-decoration: underline; justify-self: start; padding: 0; }
 .auth-msg { font-size: .88rem; margin: 0; min-height: 1.2em; }
@@ -1720,6 +1722,7 @@ table.box.titab tr.punted td { opacity: .4; }
     <div class="field" id="emailField"><label for="authEmail">אימייל</label><input id="authEmail" type="email" autocomplete="email" dir="ltr"></div>
     <div class="field" id="passwordField"><label for="authPass">סיסמה</label><input id="authPass" type="password" autocomplete="current-password" dir="ltr" minlength="6"></div>
     <button class="primary" id="authSubmit" type="submit">כניסה</button>
+    <button class="ghost" id="guestBtn" type="button">היכנס כאורח</button>
     <button class="linkbtn" id="forgotBtn" type="button">שכחתי סיסמה</button>
     <p class="auth-msg" id="authMsg" role="status"></p>
   </form>
@@ -2407,6 +2410,8 @@ function staleAlert(on) {
 const TAB_KEY = "fantasy-tab";
 let LAST_TAB_COUNTED = null;
 const SETTINGS_KEY = "draftroom.settings.v1", PICKS_KEY = "draftroom.picks.v1", ACCOUNT_KEY = "draftroom.account.v1";
+// Guest mode on the website: no account, the picks stay in this browser only (a flag keeps it across reloads)
+const GUEST_KEY = "draftroom.guest.v1", GUEST_DATA_KEY = "draftroom.guestdata.v1";
 // Website: the signed-in account's last known picks, kept in this browser under its user id, so a reload shows them
 // at once instead of the full player list until the account finishes loading (a few seconds)
 let siteUid = null;
@@ -2464,6 +2469,7 @@ try {
   if (SITE) {
     const c = JSON.parse(localStorage.getItem(ACCOUNT_KEY) || "null"), uid = siteSessionUid();
     if (c && uid && c.uid === uid) { k = c.data; siteUid = uid; }  // only the same account that is signed in now
+    else if (!uid && localStorage.getItem(GUEST_KEY)) { k = JSON.parse(localStorage.getItem(GUEST_DATA_KEY) || "null"); siteUid = "guest"; }
   }
   if (k) { picks = picksFrom(k); rebuildSets(); fav = new Set(k.fav || []); }
 } catch (e) {}
@@ -7887,6 +7893,7 @@ const userData = () => ({ picks, taken: [...taken], mine: [...mine], fav: [...fa
 function savePicksLocal() {
   try {
     if (!SITE) localStorage.setItem(PICKS_KEY, JSON.stringify(userData()));
+    else if (siteUid === "guest") localStorage.setItem(GUEST_DATA_KEY, JSON.stringify({ picks, fav: [...fav] }));
     else if (siteUid) localStorage.setItem(ACCOUNT_KEY, JSON.stringify({ uid: siteUid, data: { picks, fav: [...fav] } }));
   } catch (e) {}
 }
@@ -7972,6 +7979,7 @@ async function connectSite() {
     $("authPass").autocomplete = m === "in" ? "current-password" : "new-password";
     $("authSubmit").textContent = { in: "כניסה", up: "הרשמה", reset: "שמירת סיסמה חדשה" }[m];
     $("forgotBtn").hidden = m !== "in";
+    $("guestBtn").hidden = m === "reset";
     msg("");
   }
   // The form opens empty: the browser may not fill a saved email / password by itself (read-only fields are skipped);
@@ -7989,11 +7997,13 @@ async function connectSite() {
     signedInAs = user.id;
     // This browser already holds this account's data: show it now. Otherwise the sign-in card stays up (saying it is
     // loading) until the account's draft board arrives, so the table never flashes with every player free.
+    if (siteUid === "guest") leaveGuest();
     const cached = siteUid === user.id;
     if (!cached) { siteUid = user.id; picks = []; rebuildSets(); fav = new Set(); $("authSubmit").disabled = true; $("authSubmit").textContent = "טוען…"; }
     else showAuth(false);
     const done = () => { $("authSubmit").textContent = "כניסה"; $("authSubmit").disabled = false; showAuth(false); };
     $("viewerName").textContent = `שלום, ${user.user_metadata?.username || user.email}`;
+    $("signOutBtn").textContent = "התנתקות";
     $("signOutBtn").hidden = false;
     $("viewer").hidden = false;
     $("saveState").textContent = "טוען את הנתונים שלך…";
@@ -8115,7 +8125,33 @@ async function connectSite() {
     $("gameModal").hidden = false;
   }
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && remote?.refresh) remote.refresh(); });
+  // Guest: the site without an account. Picks and settings are kept in this browser only; the header button
+  // goes back to the sign-in card, and signing in later loads that account's own data.
+  let guestOn = false;
+  function enterGuest() {
+    guestOn = true;
+    try { localStorage.setItem(GUEST_KEY, "1"); } catch (e) {}
+    if (siteUid !== "guest") {
+      siteUid = "guest";
+      let g = null;
+      try { g = JSON.parse(localStorage.getItem(GUEST_DATA_KEY) || "null"); } catch (e) {}
+      picks = g ? picksFrom(g) : []; rebuildSets(); fav = new Set(g?.fav || []);
+    }
+    remote = null; staleAlert(false); $("statsBtn").hidden = true;
+    $("viewerName").textContent = "מצב אורח";
+    $("signOutBtn").textContent = "כניסה / הרשמה";
+    $("signOutBtn").hidden = false; $("viewer").hidden = false;
+    $("saveState").textContent = "מצב אורח: הבחירות נשמרות בדפדפן הזה בלבד";
+    showAuth(false);
+    syncControls(); compute(); render();
+  }
+  function leaveGuest() {
+    guestOn = false; siteUid = null;
+    try { localStorage.removeItem(GUEST_KEY); } catch (e) {}
+  }
+  $("guestBtn").addEventListener("click", enterGuest);
   function signedOut() {
+    if (guestOn || localStorage.getItem(GUEST_KEY)) { if (siteUid !== "guest" || !guestOn) enterGuest(); return; }
     signedInAs = null; remote = null; siteUid = null; staleAlert(false);
     $("statsBtn").hidden = true; visitDay = null;
     try { localStorage.removeItem(ACCOUNT_KEY); } catch (e) {}
@@ -8155,7 +8191,12 @@ async function connectSite() {
       }
     } finally { $("authSubmit").disabled = false; }
   });
-  $("signOutBtn").addEventListener("click", () => sb.auth.signOut());
+  $("signOutBtn").addEventListener("click", () => {
+    if (!guestOn) return sb.auth.signOut();
+    leaveGuest(); picks = []; rebuildSets(); fav = new Set();
+    $("viewer").hidden = true; $("signOutBtn").hidden = true;
+    render(); setMode("in"); showAuth(true);
+  });
 
   sb.auth.onAuthStateChange((event, session) => {
     // Supabase calls back while holding its auth lock; do the work after it returns
