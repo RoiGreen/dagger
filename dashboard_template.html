@@ -4031,7 +4031,7 @@ function renderDraftAdvice() {
   // the side bar's player filters apply to the recommendations (not the table's view toggle or name search)
   const sideOk = (p) => { const sh = st.show, q = st.q; st.show = []; st.q = ""; try { return passes(p); } finally { st.show = sh; st.q = q; } };
   const nFilt = activeFilters();
-  const pool = players.filter((p) => p.L && (p.team26 || p.rookie) && !taken.has(p.id) && zAll.has(p.id) && (!DRAFT_TIERS.size || DRAFT_TIERS.has(TEAM_TIER[p.team26])) && (!nFilt || sideOk(p)))
+  const pool = players.filter((p) => p.L && (p.team26 || p.rookie) && !seasonOut(p) && !taken.has(p.id) && zAll.has(p.id) && (!DRAFT_TIERS.size || DRAFT_TIERS.has(TEAM_TIER[p.team26])) && (!nFilt || sideOk(p)))
     .sort((a, b) => draftVal(b) - draftVal(a)).slice(0, 90);
   const gainOf = (p) => {
     const z = zAll.get(p.id).z;
@@ -4776,7 +4776,7 @@ function tradeSuggest(ta, tb) {
   // on IL now but playing again within a week (or not listed OUT any more)
   const back = (t) => rosterOf(t).filter((p) => ilOf(t).has(p.id) && p.L && (!IL_OUT.has(p.hurt?.s) || (p.hurt?.ret && p.hurt.ret <= soon)));
   const drafted = new Set(picks.map((x) => x.id));
-  const fa = players.filter((p) => p.team26 && !drafted.has(p.id) && !mine.has(p.id) && ok(p)).sort((a, b) => val(b) - val(a)).slice(0, 8);
+  const fa = players.filter((p) => p.team26 && !seasonOut(p) && !drafted.has(p.id) && !mine.has(p.id) && ok(p)).sort((a, b) => val(b) - val(a)).slice(0, 8);
   const sum = (ids) => ids.reduce((a, id) => a + val(PLAYER_BY_ID.get(id)), 0);
   const clamp = (x, m) => Math.max(-m, Math.min(m, x));
   // a team's gain from all the moves: season value (an IL move costs nothing there) and Roto points in the league
@@ -5679,6 +5679,17 @@ const LINEUP = [["PG", ["PG"]], ["SG", ["SG"]], ["G", ["PG", "SG"]], ["SF", ["SF
 // Two kinds of injured-list spots, each with its own count (league settings):
 // IL takes only players listed OUT; IL+ takes them too, and players who may still play: GTD / Q (50%) and Doubtful (25%)
 const IL_OUT = new Set(["OUT", "OFS"]), IL_PLUS = new Set(["GTD", "QUESTIONABLE", "DOUBTFUL"]);
+// out for the season: listed so ("OUT לעונה"), or out with a return date after the last regular-season game. Never
+// recommended (pickups, the draft room, trade suggestions)
+// (a declaration, worked out on first use: the draft room can ask before this line has run)
+var SEASON_LAST = null;  // var: readable before this line runs
+function seasonOut(p) {
+  const s = p?.hurt?.s;
+  if (s === "OFS") return true;
+  if (s !== "OUT" || !p.hurt.ret) return false;
+  if (SEASON_LAST == null) SEASON_LAST = (D.sched || []).reduce((m, r) => { const d = etDay(new Date(r[0])); return !r[3] && d > m ? d : m; }, "");
+  return !!SEASON_LAST && p.hurt.ret > SEASON_LAST;
+}
 const ilKind = (p) => (!p?.hurt ? null : IL_OUT.has(p.hurt.s) ? "il" : IL_PLUS.has(p.hurt.s) ? "ilp" : null);
 const ilSlots = (kind) => (kind === "il" ? st.ilSlots ?? 2 : st.ilpSlots ?? 1);
 const ilList = (kind, t) => ((kind === "il" ? st.il : st.ilp) || {})[t] || [];
@@ -6145,7 +6156,7 @@ function bestMoves(me, opp, mineP, il, B, base, onlyId = null, forceDrop = null)
   const from = pickupFrom();
   if (from > WEEK.to) return [];
   const rank = last.now.rank, size = Math.max(1, st.teams * st.roster);
-  const free = players.filter((p) => p.team26 && p.L && !taken.has(p.id) && !mine.has(p.id) && !picks.some((x) => x.id === p.id));
+  const free = players.filter((p) => p.team26 && p.L && !seasonOut(p) && !taken.has(p.id) && !mine.has(p.id) && !picks.some((x) => x.id === p.id));
   const gamesFrom = (p) => weekDays().filter((d) => d >= from).reduce((a, d) => { const gm = gameOn(p.team26, d); return a + (gm ? playChance(p, gm.g) : 0); }, 0);
   // a period picked: only free agents who played in it (2+ games), valued by their numbers there
   const inPer = (p) => MU_PER === "all" || (perLine(p)?.gp ?? 0) >= 2;
