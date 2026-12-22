@@ -6137,6 +6137,7 @@ function bestMoves(me, opp, mineP, il, B, base, onlyId = null, forceDrop = null)
   const gamesFrom = (p) => weekDays().filter((d) => d >= from).reduce((a, d) => { const gm = gameOn(p.team26, d); return a + (gm ? playChance(p, gm.g) : 0); }, 0);
   const cands = onlyId != null ? [] : free.filter(pickupOk).map((p) => ({ p, g: gamesFrom(p) })).filter((x) => x.g > 0 && muModel(x.p) && ![...MU_NODAYS].some((d) => d >= from && gameOn(x.p.team26, d)));
   // "לחזק": the players strongest in the categories picked (in the period picked), whatever they add to the odds
+  for (const k of [...MU_FOCUS]) if (st.punts.has(k) || !CATS.some((c) => c.k === k)) MU_FOCUS.delete(k);  // punted since, or no longer a category
   const F = onlyId == null && MU_FOCUS.size ? focusScores(cands.map((x) => x.p)) : null;
   const pool = onlyId != null ? free.filter((p) => p.id === onlyId && muModel(p)).map((p) => ({ p, g: gamesFrom(p) }))
     : F ? cands.filter((x) => (F.get(x.p.id)?.s ?? 0) > 0).sort((a, b) => F.get(b.p.id).s - F.get(a.p.id).s).slice(0, 24)
@@ -6506,8 +6507,9 @@ function renderMatchup() {
   const gridRows = [...G.roster].sort((a, b) => pvRank(a) - pvRank(b) || (G.il.has(a.id) - G.il.has(b.id)) || muValue(b) - muValue(a)).map((p) => {
     const cells = weekDays().map((d) => {
       const c = G.T.cell.get(`${p.id}|${d}`);
-      // on IL / IL+: the games he would have had, greyed and struck through
-      if (G.il.has(p.id) && p.id !== pvOut) {
+      // on IL / IL+: the games he would have had, greyed and struck through (a game the week plan counts him in - back
+      // from IL by his return date, or one played before he went there - shows as a normal day)
+      if (G.il.has(p.id) && p.id !== pvOut && !c) {
         const g0 = p.team26 ? MU.games.get(`${p.team26}|${d}`) : null;
         return g0 ? `<td class="dg il ilgame" title="ב־${onILPlus(gridSide === "a" ? me : st.muOpp, p.id) ? "IL+" : "IL"}: לא נכנס להרכב"><span>${g0.h === p.team26 ? "" : "@"}${esc(g0.h === p.team26 ? g0.a : g0.h)}</span><small>${onILPlus(gridSide === "a" ? me : st.muOpp, p.id) ? "IL+" : "IL"}</small></td>` : `<td class="dg il"></td>`;
       }
