@@ -1235,14 +1235,15 @@ table.cmpt td.lbl { min-width: 5.5em; }
 .mufocus .ndi { display: flex; align-items: center; gap: 8px; padding: 5px 8px; border-radius: 6px; cursor: pointer; }
 .mufocus .ndi:hover { background: var(--sunk); }
 .mufocus .ndi input { width: 16px; height: 16px; accent-color: var(--accent); margin: 0; }
-.mufocus .fper { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; padding: 6px 8px 2px; border-top: 1px solid var(--line); margin-top: 4px; }
-.mufocus .fper select { flex: 1; font: inherit; padding: 5px 8px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); }
+.muper { position: absolute; top: 98px; inset-inline-end: 14px; width: min(250px, 28%); }
+.muper select { width: 100%; font: inherit; font-size: .86rem; padding: 7px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); }
+.muper select:disabled { opacity: .55; }
 .mfocus { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: .78rem; color: var(--muted); }
 .mfocus b { color: var(--ink); font-family: var(--font-num); }
 .mfocus .mfper { opacity: .8; }
-.mupksec:has(.mufocus) .mupickhead { margin-top: 34px; }  /* clear of the "לחזק" box above the list */
+.mupksec:has(.mufocus) .mupickhead { margin-top: 78px; }  /* clear of the "לחזק" box above the list */
 @media (max-width: 700px) { .mupksec:has(.mufocus) .mupickhead { margin-top: 0; } }
-@media (max-width: 700px) { .mufocus { position: relative; top: auto; inset-inline-end: auto; width: auto; margin: 0 0 8px; } }
+@media (max-width: 700px) { .mufocus { position: relative; top: auto; inset-inline-end: auto; width: auto; margin: 0 0 8px; } .muper { position: static; width: auto; margin: 0 0 8px; } }
 @media (max-width: 700px) { .munodays { position: relative; top: auto; inset-inline-start: auto; width: auto; margin: 0 0 8px; } }
 .mupager { display: flex; justify-content: center; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
 .mupager .mact { min-width: 36px; }
@@ -6712,7 +6713,8 @@ function renderMatchup() {
             return `<details class="munodays"${MU_NODAYS_OPEN ? " open" : ""}><summary>ללא משחק ביום: <b>${picked.length ? picked.map((d) => esc(short(d))).join(", ") : "הכול"}</b></summary><div class="ndmenu">${days.map((d) => `<label class="ndi"><input type="checkbox" data-munoday="${d}"${MU_NODAYS.has(d) ? " checked" : ""}><span>${esc(short(d))} ${Number(d.slice(8))}.${Number(d.slice(5, 7))}</span>${full.has(d) ? `<small title="ההרכב כבר מלא ביום הזה">מלא</small>` : ""}</label>`).join("")}</div></details>`;
           })()}
           <div class="muforce"><select data-muforce aria-label="שחקן לשחרור"><option value="">שחרור: ההמלצה של האתר</option>${activeMine.map((p) => `<option value="${p.id}"${p.id === MU_FORCE ? " selected" : ""}>להעיף את ${esc(p.name)}</option>`).join("")}</select></div>
-          <details class="mufocus"${MU_FOCUS_OPEN ? " open" : ""}><summary>לחזק: <b>${MU_FOCUS.size ? CATS.filter((c) => MU_FOCUS.has(c.k)).map((c) => c.l).join(", ") : "הכול"}</b>${MU_FOCUS.size ? ` <small>· ${PER_LABEL[MU_PER]}</small>` : ""}</summary><div class="ndmenu">${CATS.filter((c) => !st.punts.has(c.k)).map((c) => `<label class="ndi"><input type="checkbox" data-mufocus="${c.k}"${MU_FOCUS.has(c.k) ? " checked" : ""}><span><bdi>${c.l}</bdi></span></label>`).join("")}<label class="fper"><span>לפי תקופה</span><select data-muper aria-label="תקופה">${Object.entries(PER_LABEL).map(([v, l]) => `<option value="${v}"${String(MU_PER) === v ? " selected" : ""}>${l}</option>`).join("")}</select></label></div></details>
+          <details class="mufocus"${MU_FOCUS_OPEN ? " open" : ""}><summary>לחזק: <b>${MU_FOCUS.size ? CATS.filter((c) => MU_FOCUS.has(c.k)).map((c) => c.l).join(", ") : "מומלץ"}</b></summary><div class="ndmenu">${CATS.filter((c) => !st.punts.has(c.k)).map((c) => `<label class="ndi"><input type="checkbox" data-mufocus="${c.k}"${MU_FOCUS.has(c.k) ? " checked" : ""}><span><bdi>${c.l}</bdi></span></label>`).join("")}</div></details>
+          <div class="muper"><select data-muper aria-label="תקופה"${MU_FOCUS.size ? "" : ` disabled title="בחר קטגוריה ב'לחזק' כדי לסנן לפי תקופה"`}>${Object.entries(PER_LABEL).map(([v, l]) => `<option value="${v}"${String(MU_PER) === v ? " selected" : ""}>לפי תקופה: ${l}</option>`).join("")}</select></div>
           ${(() => {
             const list = moves.filter((x) => x.X.id !== MU_SEARCH), per = 8, pages = Math.max(1, Math.ceil(list.length / per));
             const pg = Math.min(MU_PAGE, pages - 1);
