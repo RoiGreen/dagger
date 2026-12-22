@@ -489,6 +489,7 @@ table.dboard td.editing { outline: 2px solid var(--accent); outline-offset: -3px
 .cmpchips button { border: 0; background: none; color: var(--muted); cursor: pointer; font: inherit; }
 .cmpchips button:hover { color: var(--neg); }
 .cmpchips .pcl:hover { text-decoration: underline; text-underline-offset: 3px; color: var(--accent); }
+.stalebar { position: sticky; top: 0; z-index: 60; background: #c62828; color: #fff; font-weight: 700; text-align: center; padding: 8px 14px; font-size: .9rem; }
 .recbar { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 14px; align-items: center; border: 1px solid var(--line); border-inline-start: 5px solid var(--rc); border-radius: 10px; background: var(--surface); padding: 10px 14px; margin-bottom: 10px; }
 .recbar .rg { font-family: var(--font-num); font-weight: 800; font-size: 1.9rem; line-height: 1; color: var(--rc); text-align: center; min-width: 64px; }
 .recbar .rg small { display: block; font-size: .72rem; color: var(--muted); font-weight: 700; margin-top: 3px; }
@@ -1225,6 +1226,23 @@ table.cmpt td.lbl { min-width: 5.5em; }
 .munodays .ndi:hover { background: var(--sunk); }
 .munodays .ndi input { width: 16px; height: 16px; accent-color: var(--accent); margin: 0; }
 .munodays .ndi small { margin-inline-start: auto; font-size: .7rem; font-weight: 800; color: var(--neg); }
+.mufocus { position: absolute; top: 54px; inset-inline-end: 14px; width: min(250px, 28%); z-index: 6; font-size: .86rem; }
+.mufocus > summary { list-style: none; cursor: pointer; padding: 7px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mufocus > summary::-webkit-details-marker { display: none; }
+.mufocus > summary::after { content: "▾"; float: inline-end; }
+.mufocus > summary b { color: var(--ink); }
+.mufocus .ndmenu { position: absolute; top: calc(100% + 4px); inset-inline: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 2px; padding: 6px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); box-shadow: var(--shadow, 0 8px 24px rgba(0,0,0,.12)); }
+.mufocus .ndi { display: flex; align-items: center; gap: 8px; padding: 5px 8px; border-radius: 6px; cursor: pointer; }
+.mufocus .ndi:hover { background: var(--sunk); }
+.mufocus .ndi input { width: 16px; height: 16px; accent-color: var(--accent); margin: 0; }
+.mufocus .fper { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; padding: 6px 8px 2px; border-top: 1px solid var(--line); margin-top: 4px; }
+.mufocus .fper select { flex: 1; font: inherit; padding: 5px 8px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); }
+.mfocus { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: .78rem; color: var(--muted); }
+.mfocus b { color: var(--ink); font-family: var(--font-num); }
+.mfocus .mfper { opacity: .8; }
+.mupksec:has(.mufocus) .mupickhead { margin-top: 34px; }  /* clear of the "לחזק" box above the list */
+@media (max-width: 700px) { .mupksec:has(.mufocus) .mupickhead { margin-top: 0; } }
+@media (max-width: 700px) { .mufocus { position: relative; top: auto; inset-inline-end: auto; width: auto; margin: 0 0 8px; } }
 @media (max-width: 700px) { .munodays { position: relative; top: auto; inset-inline-start: auto; width: auto; margin: 0 0 8px; } }
 .mupager { display: flex; justify-content: center; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
 .mupager .mact { min-width: 36px; }
@@ -2373,6 +2391,17 @@ function picksFrom(d) {
 
 // Set by build_dashboard.py for the standalone website (Supabase login); null inside claude.ai
 const SITE = /*__SITE__*/null;
+// The site owner's alert (the owner's account on the site, and the private copy on claude.ai): the daily run on the home
+// computer has not pulled the NBA's data for over a day. Other visitors never see it.
+function staleAlert(on) {
+  let b = $("staleBar");
+  const show = on && !!D.pulled && Date.now() - new Date(D.pulled) > 864e5;
+  if (!show) { if (b) b.hidden = true; return; }
+  if (!b) { b = document.createElement("div"); b.id = "staleBar"; b.className = "stalebar"; b.setAttribute("role", "alert"); document.body.prepend(b); }
+  b.hidden = false;
+  const at = new Date(D.pulled).toLocaleString("he-IL", { timeZone: "Asia/Jerusalem", day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" });
+  b.textContent = `נתוני NBA לא התעדכנו מאז ${at}: העדכון היומי במחשב לא רץ. בדוק שהמחשב דלוק, או בקש מ־Claude לבדוק את העדכון היומי.`;
+}
 
 const TAB_KEY = "fantasy-tab";
 let LAST_TAB_COUNTED = null;
@@ -5726,7 +5755,47 @@ let MU_SEARCH = null;  // a free agent looked up by name for a pickup
 let MU_PREVIEW = null;
 let MU_FORCE = null, MU_PAGE = 0;
 const MU_NODAYS = new Set();
-let MU_NODAYS_OPEN = false;  // pickups without a game on these days (a full lineup there)  // the player I chose to release (null: the suggested releases); the list page
+let MU_NODAYS_OPEN = false;
+// "לחזק": the categories a pickup search leans on, and the period his numbers are taken from
+const MU_FOCUS = new Set();
+let MU_PER = "all", MU_FOCUS_OPEN = false;
+const PER_LABEL = { all: "כל העונה", 30: "חודש אחרון", 14: "שבועיים", 7: "שבוע" };
+// a player's per-game line for "לחזק": the season, or his games in the last 30 / 14 / 7 days (up to the last game in the logs)
+function perLine(p) {
+  if (MU_PER === "all") {
+    const c = p.seasons?.[D.current];
+    return c?.gp ? { ...Object.fromEntries(S.map((k, i) => [k, c.s[i]])), gp: c.gp } : null;
+  }
+  const lo = shiftDay(LOG_END, -(Number(MU_PER) - 1));
+  const rows = (p.recent || []).filter((r) => r[0] >= lo && r[0] <= LOG_END && r[0] >= REG_START && r.length >= 18 && r[5] > 0);
+  if (!rows.length) return null;
+  const o = { gp: rows.length };
+  const put = (k, v) => { o[k] = (o[k] || 0) + v / rows.length; };
+  for (const r of rows) {
+    const g = { MIN: r[5], PTS: r[6], FGM: r[7], FGA: r[8], FTM: r[9], FTA: r[10], FG3M: r[11], FG3A: r[12], REB: r[13], AST: r[14], STL: r[15], BLK: r[16], TOV: r[17], OREB: r[18] ?? 0 };
+    const tens = [g.PTS, g.REB, g.AST, g.STL, g.BLK].filter((v) => v >= 10).length;
+    g.DD2 = tens >= 2 ? 1 : 0; g.TD3 = tens >= 3 ? 1 : 0;
+    for (const [k, v] of Object.entries(g)) put(k, v);
+  }
+  return o;
+}
+// How strong each player is in the categories picked, against the others in the list: a Z per category, summed
+// (a percentage counts by its weight: made shots above the list's rate; fewer turnovers is better)
+function focusScores(list) {
+  const L = list.map((p) => [p, perLine(p)]).filter(([, l]) => l && l.gp >= (MU_PER === "all" ? 3 : 2));
+  const out = new Map(L.map(([p, l]) => [p.id, { s: 0, l }]));
+  for (const k of MU_FOCUS) {
+    let get;
+    if (PCT_PARTS[k]) {
+      const [m, a] = PCT_PARTS[k], rate = L.reduce((x, [, l]) => x + l[m], 0) / Math.max(1e-9, L.reduce((x, [, l]) => x + l[a], 0));
+      get = (l) => l[m] - rate * l[a];
+    } else get = k === "TOV" ? (l) => -l.TOV : (l) => l[k] ?? 0;
+    const v = L.map(([, l]) => get(l)), mean = v.reduce((a, b) => a + b, 0) / Math.max(1, v.length);
+    const sd = Math.sqrt(v.reduce((a, b) => a + (b - mean) ** 2, 0) / Math.max(1, v.length)) || 1;
+    L.forEach(([p], i) => { out.get(p.id).s += (v[i] - mean) / sd; });
+  }
+  return out;
+}  // pickups without a game on these days (a full lineup there)  // the player I chose to release (null: the suggested releases); the list page
 // live / forecast: { week, mode } once chosen for that week; otherwise live after the week's first game, forecast before
 let MU_MODE = null;
 let MU_RSORT = null;   // roster table sorted by a column: { k, asc }; null = lineup order  // pickup row -> the release chosen by hand ("id|drop" / "id|il" / "|")
@@ -6066,9 +6135,12 @@ function bestMoves(me, opp, mineP, il, B, base, onlyId = null, forceDrop = null)
   const rank = last.now.rank, size = Math.max(1, st.teams * st.roster);
   const free = players.filter((p) => p.team26 && p.L && !taken.has(p.id) && !mine.has(p.id) && !picks.some((x) => x.id === p.id));
   const gamesFrom = (p) => weekDays().filter((d) => d >= from).reduce((a, d) => { const gm = gameOn(p.team26, d); return a + (gm ? playChance(p, gm.g) : 0); }, 0);
+  const cands = onlyId != null ? [] : free.filter(pickupOk).map((p) => ({ p, g: gamesFrom(p) })).filter((x) => x.g > 0 && muModel(x.p) && ![...MU_NODAYS].some((d) => d >= from && gameOn(x.p.team26, d)));
+  // "לחזק": the players strongest in the categories picked (in the period picked), whatever they add to the odds
+  const F = onlyId == null && MU_FOCUS.size ? focusScores(cands.map((x) => x.p)) : null;
   const pool = onlyId != null ? free.filter((p) => p.id === onlyId && muModel(p)).map((p) => ({ p, g: gamesFrom(p) }))
-    : free.filter(pickupOk).map((p) => ({ p, g: gamesFrom(p) })).filter((x) => x.g > 0 && muModel(x.p) && ![...MU_NODAYS].some((d) => d >= from && gameOn(x.p.team26, d)))
-      .sort((a, b) => (muValue(b.p) + (st.fmt === "pts" ? 0 : 4)) * b.g - (muValue(a.p) + (st.fmt === "pts" ? 0 : 4)) * a.g).slice(0, forceDrop != null ? 60 : 60);
+    : F ? cands.filter((x) => (F.get(x.p.id)?.s ?? 0) > 0).sort((a, b) => F.get(b.p.id).s - F.get(a.p.id).s).slice(0, 24)
+    : cands.sort((a, b) => (muValue(b.p) + (st.fmt === "pts" ? 0 : 4)) * b.g - (muValue(a.p) + (st.fmt === "pts" ? 0 : 4)) * a.g).slice(0, 60);
   const forced = forceDrop != null ? PLAYER_BY_ID.get(forceDrop) : null;
   const active = mineP.filter((p) => !il.has(p.id));
   const open = active.length < st.roster;
@@ -6095,8 +6167,9 @@ function bestMoves(me, opp, mineP, il, B, base, onlyId = null, forceDrop = null)
       const gain = r.win - base.win + 0.08 * (r.exp - base.exp);
       if (!best || gain > best.gain) best = { X, ...o, r, gain, A2 };
     }
-    if (best && (best.gain > 0.003 || onlyId != null || forced)) out.push(best);
+    if (best && (best.gain > 0.003 || onlyId != null || forced || F)) out.push({ ...best, focus: F?.get(X.id) });
   }
+  if (F) return out.sort((a, b) => b.focus.s - a.focus.s);
   return forced ? out.sort((a, b) => b.r.win - a.r.win || b.gain - a.gain) : out.sort((a, b) => b.gain - a.gain).slice(0, 24);
 }
 
@@ -6371,6 +6444,7 @@ function renderMatchup() {
     return `<li data-mupv="${x0.X.id}" title="לחיצה על השורה: הצגה בהרכב היומי"${cls ? ` class="${cls}"` : ""}><span class="rk">${i < 0 ? "🔍" : i + 1}</span>${x.X.img ? `<img class="mimg" src="${x.X.img}" alt="" loading="lazy" decoding="async">` : `<span class="mimg"></span>`}
       <span class="mwho"><span class="mline"><span class="pn" data-pcard="${x.X.id}">${esc(x.X.name)}</span>${teamLogo(x.X.team26)}${x.X.hurt ? injuryPill(x.X) : ""}
         <span class="mdays" title="ימי המשחק שלו מהפיק אפ: מודגש = נכנס להרכב, אפור = על הספסל (ההרכב מלא או המקומות שמתאימים לו תפוסים)">${days.map((u) => `<i class="${u.c.slot ? "on" : u.c.out ? "out" : "bn"}" title="${u.c.slot ? `בהרכב: ${u.c.slot}` : u.c.out ? "פצוע" : "על הספסל"}">${dayShort(u.d)}</i>`).join(" ") || "–"}</span></span>
+        ${x0.focus ? `<small class="mfocus">${[...MU_FOCUS].map((k) => { const c = CATS.find((q) => q.k === k); return c ? `<span><bdi>${c.l}</bdi> <b>${k.endsWith("_PCT") ? fmt3(x0.focus.l[PCT_PARTS[k][0]] / Math.max(1e-9, x0.focus.l[PCT_PARTS[k][1]])) : fmt1(x0.focus.l[k] ?? 0)}</b></span>` : ""; }).join("")}<span class="mfper">${PER_LABEL[MU_PER]} · ${x0.focus.l.gp} משחקים</span></small>` : ""}
         <small class="mdrop">${dropSel}</small></span>
       ${costly ? `<em class="mwarn" title="השבוע זה משפר את הסיכוי, אבל ${esc(x.drop.name)} שווה יותר לאורך העונה"><bdi>${esc(x.drop.name)}</bdi> שווה יותר לאורך העונה</em>` : ""}
       <span class="mtags"><span class="trow">${ups.map((u) => `<i class="gain"><bdi>${u.l}</bdi> +${Math.round(u.d * 100)}%</i>`).join("")}</span>
@@ -6636,13 +6710,15 @@ function renderMatchup() {
             return `<details class="munodays"${MU_NODAYS_OPEN ? " open" : ""}><summary>ללא משחק ביום: <b>${picked.length ? picked.map((d) => esc(short(d))).join(", ") : "הכול"}</b></summary><div class="ndmenu">${days.map((d) => `<label class="ndi"><input type="checkbox" data-munoday="${d}"${MU_NODAYS.has(d) ? " checked" : ""}><span>${esc(short(d))} ${Number(d.slice(8))}.${Number(d.slice(5, 7))}</span>${full.has(d) ? `<small title="ההרכב כבר מלא ביום הזה">מלא</small>` : ""}</label>`).join("")}</div></details>`;
           })()}
           <div class="muforce"><select data-muforce aria-label="שחקן לשחרור"><option value="">שחרור: ההמלצה של האתר</option>${activeMine.map((p) => `<option value="${p.id}"${p.id === MU_FORCE ? " selected" : ""}>להעיף את ${esc(p.name)}</option>`).join("")}</select></div>
+          <details class="mufocus"${MU_FOCUS_OPEN ? " open" : ""}><summary>לחזק: <b>${MU_FOCUS.size ? CATS.filter((c) => MU_FOCUS.has(c.k)).map((c) => c.l).join(", ") : "הכול"}</b>${MU_FOCUS.size ? ` <small>· ${PER_LABEL[MU_PER]}</small>` : ""}</summary><div class="ndmenu">${CATS.filter((c) => !st.punts.has(c.k)).map((c) => `<label class="ndi"><input type="checkbox" data-mufocus="${c.k}"${MU_FOCUS.has(c.k) ? " checked" : ""}><span><bdi>${c.l}</bdi></span></label>`).join("")}<label class="fper"><span>לפי תקופה</span><select data-muper aria-label="תקופה">${Object.entries(PER_LABEL).map(([v, l]) => `<option value="${v}"${String(MU_PER) === v ? " selected" : ""}>${l}</option>`).join("")}</select></label></div></details>
           ${(() => {
             const list = moves.filter((x) => x.X.id !== MU_SEARCH), per = 8, pages = Math.max(1, Math.ceil(list.length / per));
             const pg = Math.min(MU_PAGE, pages - 1);
             const pager = pages > 1 ? `<div class="mupager"><button type="button" class="mact" data-mupage="${pg - 1}"${pg ? "" : " disabled"} aria-label="עמוד קודם"><bdi dir="ltr">→</bdi></button>${Array.from({ length: pages }, (_, i) => `<button type="button" class="mact${i === pg ? " on" : ""}" data-mupage="${i}">${i + 1}</button>`).join("")}<button type="button" class="mact" data-mupage="${pg + 1}"${pg < pages - 1 ? "" : " disabled"} aria-label="עמוד הבא"><bdi dir="ltr">←</bdi></button></div>` : "";
             const forcedName = MU_FORCE != null ? PLAYER_BY_ID.get(MU_FORCE)?.name : null;
-            return list.length || searched ? `<div class="mupickhead">${forcedName ? `<b class="muforcehead">מחליפים ל־<bdi>${esc(forcedName)}</bdi></b>` : ""}<span>סיכוי לנצח במצ'אפ הקרוב</span></div><ol class="mupicks">${searched ? moveRow(searched, -1) : ""}${list.slice(pg * per, pg * per + per).map((x, j) => moveRow(x, pg * per + j)).join("")}</ol>${pager}`
-              : `<p class="munote nopick">${MU.pre ? "המלצות פיק אפ מופיעות במצב לייב" : "אין פיק אפ שמשפר את הסיכוי לנצח השבוע"}</p>`;
+            const focusHead = MU_FOCUS.size ? `<b class="muforcehead">החזקים ב־<bdi>${CATS.filter((c) => MU_FOCUS.has(c.k)).map((c) => c.l).join(", ")}</bdi> · ${PER_LABEL[MU_PER]}</b>` : "";
+            return list.length || searched ? `<div class="mupickhead">${forcedName ? `<b class="muforcehead">מחליפים ל־<bdi>${esc(forcedName)}</bdi></b>` : ""}${focusHead}<span>סיכוי לנצח במצ'אפ הקרוב</span></div><ol class="mupicks">${searched ? moveRow(searched, -1) : ""}${list.slice(pg * per, pg * per + per).map((x, j) => moveRow(x, pg * per + j)).join("")}</ol>${pager}`
+              : `<p class="munote nopick">${MU.pre ? "המלצות פיק אפ מופיעות במצב לייב" : MU_FOCUS.size ? "אין שחקן חופשי שחזק בקטגוריות שבחרת בתקופה הזו ומשחק השבוע" : "אין פיק אפ שמשפר את הסיכוי לנצח השבוע"}</p>`;
           })()}`}
     </section>
     <section class="cmpsec mudaygrid"><div class="dghead"><h3>הרכב יומי</h3>
@@ -6750,6 +6826,10 @@ $("muOut").addEventListener("change", (e) => {
     if (!list.includes(p.id) && !rosterOf(Number(t)).includes(p)) st.dayGuests[t][d] = [...list, p.id];
     saveSettings(); return renderMatchup();
   }
+  const fc = e.target.closest("[data-mufocus]");
+  if (fc) { if (fc.checked) MU_FOCUS.add(fc.dataset.mufocus); else MU_FOCUS.delete(fc.dataset.mufocus); MU_PAGE = 0; MU_PREVIEW = null; MU_FOCUS_OPEN = true; return renderMatchup(); }
+  const per = e.target.closest("[data-muper]");
+  if (per) { MU_PER = per.value; MU_PAGE = 0; MU_PREVIEW = null; MU_FOCUS_OPEN = true; return renderMatchup(); }
   const fsel = e.target.closest("[data-muforce]");
   if (fsel) { MU_FORCE = fsel.value ? Number(fsel.value) : null; MU_PAGE = 0; MU_DROP.clear(); MU_PREVIEW = null; return renderMatchup(); }
   const sel = e.target.closest("[data-mudropsel]");
@@ -6759,8 +6839,9 @@ $("muOut").addEventListener("change", (e) => {
 });
 document.addEventListener("click", (e) => {
   if (MU_NODAYS_OPEN && !e.target.closest(".munodays")) { MU_NODAYS_OPEN = false; document.querySelector(".munodays")?.removeAttribute("open"); }
+  if (MU_FOCUS_OPEN && !e.target.closest(".mufocus")) { MU_FOCUS_OPEN = false; document.querySelector(".mufocus")?.removeAttribute("open"); }
 });
-$("muOut").addEventListener("toggle", (e) => { if (e.target.matches?.(".munodays")) MU_NODAYS_OPEN = e.target.open; }, true);
+$("muOut").addEventListener("toggle", (e) => { if (e.target.matches?.(".munodays")) MU_NODAYS_OPEN = e.target.open; if (e.target.matches?.(".mufocus")) MU_FOCUS_OPEN = e.target.open; }, true);
 $("muOut").addEventListener("click", (e) => {
   const row = e.target.closest("li[data-mupv]");
   if (row && !e.target.closest("button, select, .pn")) {
@@ -7931,7 +8012,7 @@ async function connectSite() {
     // tab is not someone visiting (when that tab is shown later, the visibilitychange listeners count it then)
     if (document.visibilityState === "visible") { logVisit(user.id); countEntry(); }
     // the statistics button: only the site owner's account gets rows back (checked on the server)
-    sb.rpc("admin_stats").then(({ data: rows, error: e4 }) => { $("statsBtn").hidden = !!e4 || !rows?.length; });
+    sb.rpc("admin_stats").then(({ data: rows, error: e4 }) => { const own = !e4 && !!rows?.length; $("statsBtn").hidden = !own; staleAlert(own); });
   }
   // one row per user per day (Israel time): the owner's statistics count the days each user came in
   const ilDay = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jerusalem", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
@@ -8006,7 +8087,7 @@ async function connectSite() {
   }
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && remote?.refresh) remote.refresh(); });
   function signedOut() {
-    signedInAs = null; remote = null; siteUid = null;
+    signedInAs = null; remote = null; siteUid = null; staleAlert(false);
     $("statsBtn").hidden = true; visitDay = null;
     try { localStorage.removeItem(ACCOUNT_KEY); } catch (e) {}
     picks = []; rebuildSets(); fav = new Set();
@@ -8561,4 +8642,5 @@ if (D.injUpdated) {
 $("leaguePanel").open = !picks.length && !st.leagueName;  // folded once the league is set up
 syncControls(); compute(); render();
 if (SITE) connectSite(); else connectStore();
+if (!SITE) staleAlert(true);  // the claude.ai copy is private to the owner
 </script>

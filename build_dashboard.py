@@ -679,7 +679,12 @@ def main() -> None:
               str(r.gameId).zfill(10), int(r.gameStatus == 3),
               int(r.homeTeam_score) if r.gameStatus == 3 else None, int(r.awayTeam_score) if r.gameStatus == 3 else None]
              for r in sched_df.itertuples() if isinstance(r.homeTeam_teamTricode, str)]
-    data = {"stats": STATS, "seasons": seasons, "preseason": PRESEASON, "current": CURRENT,
+    # when the daily run (on the home computer) last pulled the NBA's data: the cloud only refreshes injuries, so a
+    # page built there keeps this time, and the site's owner sees when the daily run has stalled
+    lu = HERE / "nba_2026_27" / "last_update.txt"
+    m = re.search(r"Pulled (\d{4}-\d\d-\d\d \d\d:\d\d) UTC", lu.read_text(encoding="utf-8")) if lu.exists() else None
+    pulled = m.group(1).replace(" ", "T") + "Z" if m else None
+    data = {"pulled": pulled, "stats": STATS, "seasons": seasons, "preseason": PRESEASON, "current": CURRENT,
             "curMaxGp": cur_max_gp, "players": players,
             "teamSeasons": team_seasons, "injUpdated": inj_updated, "vsGames": VS_GAMES, "sched": sched,
             "dist": team_distribution(), "box": box_scores(), "logos": team_logos(), "formEnd": form_end, "formEndPre": form_end_pre}
