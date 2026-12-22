@@ -5914,7 +5914,10 @@ const heldOn = (team, p, d) => (txhIndex().has(`${team}|${p.id}`) ? heldAt(team,
 function dayFormer(team, d, roster) {
   if (!st.txHist?.length) return [];
   const ids = new Set(st.txHist.filter((e) => e.t === team).map((e) => e.id));
-  return [...ids].filter((id) => !roster.some((p) => p.id === id)).map((id) => PLAYER_BY_ID.get(id)).filter((p) => p && heldOn(team, p, d) === true);
+  // he is off the roster now, so a game still to come is never his team's: only games already under way can count
+  // (his release may be missing from the history, e.g. a roster pasted after it, leaving only his "in" there)
+  return [...ids].filter((id) => !roster.some((p) => p.id === id)).map((id) => PLAYER_BY_ID.get(id))
+    .filter((p) => p && gameMoment(p, d) <= Date.now() && heldOn(team, p, d) === true);
 }
 const weekFormer = (team, roster) => { const ids = new Set(); for (const d of weekDays()) for (const p of dayFormer(team, d, roster)) ids.add(p.id); return [...ids].map((id) => PLAYER_BY_ID.get(id)); };
 // The league's own score for the week: the matchup page's table of totals (a team name, then PTS, FGM/A, FG%, FTM/A,
