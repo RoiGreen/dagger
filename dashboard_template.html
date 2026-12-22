@@ -8128,9 +8128,12 @@ async function connectSite() {
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && remote?.refresh) remote.refresh(); });
   // Guest: a one-time visit without an account. It starts clean (default settings, no team names, no picks) and
   // nothing is saved; a reload or the header button goes back to the sign-in card.
+  // A reload stays in guest mode (a mark in this browser tab only, sessionStorage); a new visit shows the sign-in card.
   let guestOn = false;
+  const GUEST_TAB = "dagger-guest";
   function enterGuest() {
     guestOn = true; siteUid = "guest";
+    try { sessionStorage.setItem(GUEST_TAB, "1"); } catch (e) {}
     const d0 = JSON.parse(ST_DEFAULT);
     for (const k of Object.keys(st)) if (!(k in d0)) delete st[k];  // what a fresh visit does not have (imports, roster history…)
     picks = []; fav = new Set(); applySettings(d0); rebuildSets();
@@ -8145,12 +8148,16 @@ async function connectSite() {
   // back to the settings this browser had before the guest visit
   function leaveGuest() {
     guestOn = false; siteUid = null;
+    try { sessionStorage.removeItem(GUEST_TAB); } catch (e) {}
     try { applySettings(JSON.parse(localStorage.getItem(SETTINGS_KEY) || "null")); } catch (e) {}
     rebuildSets();
   }
   $("guestBtn").addEventListener("click", enterGuest);
   function signedOut() {
     if (guestOn) return;
+    let wasGuest = false;
+    try { wasGuest = !!sessionStorage.getItem(GUEST_TAB); } catch (e) {}
+    if (wasGuest) return enterGuest();
     signedInAs = null; remote = null; siteUid = null; staleAlert(false);
     $("statsBtn").hidden = true; visitDay = null;
     try { localStorage.removeItem(ACCOUNT_KEY); } catch (e) {}
