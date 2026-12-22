@@ -5689,7 +5689,8 @@ function slotsOf(t, active, d, T) {
   const set = st.daySlots?.[d]?.[t];
   // a player without a game that day (or out) sits on the bench, whatever slot was set for him
   const plays = (p) => { const c = T?.cell.get(`${p.id}|${d}`); return !!c && !c.out; };
-  if (set) return Object.fromEntries(active.map((p) => [p.id, plays(p) ? set[p.id] || "BN" : "BN"]));
+  // a player the set lineup does not know (joined after it was set) takes the slot the week plan gave him
+  if (set) return Object.fromEntries(active.map((p) => [p.id, !plays(p) ? "BN" : set[p.id] || T.cell.get(`${p.id}|${d}`)?.slot || "BN"]));
   return Object.fromEntries(active.map((p) => [p.id, T.cell.get(`${p.id}|${d}`)?.slot || "BN"]));
 }
 function lineupFor(cands, fixed = {}) {
@@ -5940,8 +5941,9 @@ function planWeek(roster, il, team, swap = null) {
     // my own lineup: a player set "on" is placed first, one set "off" stays on the bench (my team only)
     const mineDay = { ...((team === myIdx() ? st.lineup : st.lineupT?.[team])?.[d] || {}) };
     const daySet = st.daySlots?.[d]?.[team];
-    // a set lineup holds; a one-day player not placed in it fills a slot left open
-    const fixed = daySet ? Object.fromEntries(who.filter((p) => daySet[p.id] || !guests.includes(p)).map((p) => [p.id, daySet[p.id] || "BN"])) : {};
+    // a set lineup holds; a player it does not know (a pickup being checked or made after it was set, one back from IL,
+    // a one-day player) fills a slot left open
+    const fixed = daySet ? Object.fromEntries(who.filter((p) => daySet[p.id]).map((p) => [p.id, daySet[p.id]])) : {};
     for (const [id, sl] of Object.entries(fixed)) if (sl === "BN" && !mineDay[id]) mineDay[id] = "off";  // BN: never in the lineup
     const benchLock = cands.filter((c) => mineDay[c.p.id] === "off");
     const pool = cands.filter((c) => mineDay[c.p.id] !== "off").map((c) => (mineDay[c.p.id] === "on" ? { ...c, v: 1e6 + c.v } : c));

@@ -10,6 +10,7 @@ Steps: git pull -> daily_update.py (game logs, schedule, rosters, headshots, inj
 """
 
 import os
+import shutil
 import subprocess
 import sys
 from datetime import datetime
@@ -59,6 +60,22 @@ def main() -> None:
     if lock.exists() and datetime.now().timestamp() - lock.stat().st_mtime > 1800:
         lock.unlink()
         log("removed a stale .git/index.lock")
+    # A pull that was cut off mid-rebase (sleep, OneDrive) leaves .git/rebase-merge behind, and every later pull refuses
+    # to start. The rebase is dropped; a data commit of that run that never went up goes too (this run pulls and builds
+    # the data again), but only when every unpushed commit is such a data commit - a hand-made one is kept.
+    git = lambda *a: subprocess.run(["git", *a], cwd=HERE, env=ENV, creationflags=NO_WINDOW, capture_output=True, text=True)
+    if any((HERE / ".git" / d).exists() for d in ("rebase-merge", "rebase-apply")):
+        if git("rebase", "--abort").returncode != 0:
+            for d in ("rebase-merge", "rebase-apply"):
+                shutil.rmtree(HERE / ".git" / d, ignore_errors=True)
+        log("dropped a rebase left half way")
+        git("fetch", "-q")
+        mine = git("log", "--format=%s", "origin/main..HEAD").stdout.split("\n")
+        mine = [m for m in mine if m.strip()]
+        if mine and all(m.startswith("Daily data update") for m in mine):
+            git("checkout", "-q", "--", "nba_2026_27", "docs", "draft_dashboard.html", "nba_2025_26/schedule_2026_27.csv")
+            git("reset", "-q", "--keep", "origin/main")
+            log(f"dropped {len(mine)} unpushed data commit(s): this run makes the data again")
     subprocess.run(["git", "reset", "-q"], cwd=HERE, env=ENV, creationflags=NO_WINDOW)
     subprocess.run(["git", "checkout", "-q", "--", "nba_2026_27", "docs", "draft_dashboard.html",
                     "nba_2025_26/schedule_2026_27.csv"], cwd=HERE, env=ENV, creationflags=NO_WINDOW)
