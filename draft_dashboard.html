@@ -2410,8 +2410,9 @@ function staleAlert(on) {
 const TAB_KEY = "fantasy-tab";
 let LAST_TAB_COUNTED = null;
 const SETTINGS_KEY = "draftroom.settings.v1", PICKS_KEY = "draftroom.picks.v1", ACCOUNT_KEY = "draftroom.account.v1";
-// Guest mode on the website: no account, the picks stay in this browser only (a flag keeps it across reloads)
-const GUEST_KEY = "draftroom.guest.v1", GUEST_DATA_KEY = "draftroom.guestdata.v1";
+// Guest mode on the website is a one-time visit: it starts from the default settings and saves nothing
+// (keys left by the first version of guest mode are cleared)
+try { localStorage.removeItem("draftroom.guest.v1"); localStorage.removeItem("draftroom.guestdata.v1"); } catch (e) {}
 // Website: the signed-in account's last known picks, kept in this browser under its user id, so a reload shows them
 // at once instead of the full player list until the account finishes loading (a few seconds)
 let siteUid = null;
@@ -2458,6 +2459,7 @@ function applySettings(s) {
   setCats(st.cats);
 }
 const settingsData = () => ({ ...st, punts: [...st.punts], pos: [...st.pos] });
+const ST_DEFAULT = JSON.stringify(settingsData());  // the settings a guest starts from
 try {
   applySettings(JSON.parse(localStorage.getItem(SETTINGS_KEY) || "null"));
   try { applyLeaguePos(); } catch (e) {}
@@ -2469,13 +2471,12 @@ try {
   if (SITE) {
     const c = JSON.parse(localStorage.getItem(ACCOUNT_KEY) || "null"), uid = siteSessionUid();
     if (c && uid && c.uid === uid) { k = c.data; siteUid = uid; }  // only the same account that is signed in now
-    else if (!uid && localStorage.getItem(GUEST_KEY)) { k = JSON.parse(localStorage.getItem(GUEST_DATA_KEY) || "null"); siteUid = "guest"; }
   }
   if (k) { picks = picksFrom(k); rebuildSets(); fav = new Set(k.fav || []); }
 } catch (e) {}
 let settingsTimer = null;
 function saveSettings() {
-  try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settingsData())); } catch (e) {}
+  if (siteUid !== "guest") try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settingsData())); } catch (e) {}
   // Settings follow the account too; wait for a pause so a slider drag is one write
   clearTimeout(settingsTimer);
   settingsTimer = setTimeout(() => { if (remote) flushPicks(); }, 800);
@@ -7893,7 +7894,7 @@ const userData = () => ({ picks, taken: [...taken], mine: [...mine], fav: [...fa
 function savePicksLocal() {
   try {
     if (!SITE) localStorage.setItem(PICKS_KEY, JSON.stringify(userData()));
-    else if (siteUid === "guest") localStorage.setItem(GUEST_DATA_KEY, JSON.stringify({ picks, fav: [...fav] }));
+    else if (siteUid === "guest") return;  // a guest's picks are not kept
     else if (siteUid) localStorage.setItem(ACCOUNT_KEY, JSON.stringify({ uid: siteUid, data: { picks, fav: [...fav] } }));
   } catch (e) {}
 }
@@ -8125,33 +8126,31 @@ async function connectSite() {
     $("gameModal").hidden = false;
   }
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && remote?.refresh) remote.refresh(); });
-  // Guest: the site without an account. Picks and settings are kept in this browser only; the header button
-  // goes back to the sign-in card, and signing in later loads that account's own data.
+  // Guest: a one-time visit without an account. It starts clean (default settings, no team names, no picks) and
+  // nothing is saved; a reload or the header button goes back to the sign-in card.
   let guestOn = false;
   function enterGuest() {
-    guestOn = true;
-    try { localStorage.setItem(GUEST_KEY, "1"); } catch (e) {}
-    if (siteUid !== "guest") {
-      siteUid = "guest";
-      let g = null;
-      try { g = JSON.parse(localStorage.getItem(GUEST_DATA_KEY) || "null"); } catch (e) {}
-      picks = g ? picksFrom(g) : []; rebuildSets(); fav = new Set(g?.fav || []);
-    }
+    guestOn = true; siteUid = "guest";
+    const d0 = JSON.parse(ST_DEFAULT);
+    for (const k of Object.keys(st)) if (!(k in d0)) delete st[k];  // what a fresh visit does not have (imports, roster history…)
+    picks = []; fav = new Set(); applySettings(d0); rebuildSets();
     remote = null; staleAlert(false); $("statsBtn").hidden = true;
     $("viewerName").textContent = "מצב אורח";
     $("signOutBtn").textContent = "כניסה / הרשמה";
     $("signOutBtn").hidden = false; $("viewer").hidden = false;
-    $("saveState").textContent = "מצב אורח: הבחירות נשמרות בדפדפן הזה בלבד";
+    $("saveState").textContent = "מצב אורח: כניסה חד־פעמית, שום דבר לא נשמר";
     showAuth(false);
     syncControls(); compute(); render();
   }
+  // back to the settings this browser had before the guest visit
   function leaveGuest() {
     guestOn = false; siteUid = null;
-    try { localStorage.removeItem(GUEST_KEY); } catch (e) {}
+    try { applySettings(JSON.parse(localStorage.getItem(SETTINGS_KEY) || "null")); } catch (e) {}
+    rebuildSets();
   }
   $("guestBtn").addEventListener("click", enterGuest);
   function signedOut() {
-    if (guestOn || localStorage.getItem(GUEST_KEY)) { if (siteUid !== "guest" || !guestOn) enterGuest(); return; }
+    if (guestOn) return;
     signedInAs = null; remote = null; siteUid = null; staleAlert(false);
     $("statsBtn").hidden = true; visitDay = null;
     try { localStorage.removeItem(ACCOUNT_KEY); } catch (e) {}
