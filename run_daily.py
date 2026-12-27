@@ -11,6 +11,7 @@ Steps: git pull -> daily_update.py (game logs, schedule, rosters, headshots, inj
 
 import os
 import shutil
+import stat
 import subprocess
 import sys
 from datetime import datetime
@@ -43,6 +44,29 @@ def run(label: str, args: list[str], check: bool = True) -> int:
     return code
 
 
+def clear_rebase() -> bool:
+    """Remove a .git/rebase-merge / rebase-apply left by a cut-off pull. OneDrive may mark the folder read-only, and
+    Windows then refuses to delete it (silently, with ignore_errors), so every attribute is cleared first."""
+    found = False
+    for d in ("rebase-merge", "rebase-apply"):
+        path = HERE / ".git" / d
+        if not path.exists():
+            continue
+        found = True
+        def unlock(func, p, _exc):
+            os.chmod(p, stat.S_IWRITE)
+            func(p)
+        for root, dirs, files in os.walk(path):
+            for n in dirs + files:
+                os.chmod(os.path.join(root, n), stat.S_IWRITE)
+        os.chmod(path, stat.S_IWRITE)
+        try:
+            shutil.rmtree(path, onerror=unlock)
+        except OSError as e:
+            log(f"could not remove .git/{d}: {e}")
+    return found
+
+
 def main() -> None:
     LOG.parent.mkdir(exist_ok=True)
     # Keep the log short: the last ~400 lines are enough to see what happened
@@ -65,9 +89,8 @@ def main() -> None:
     # the data again), but only when every unpushed commit is such a data commit - a hand-made one is kept.
     git = lambda *a: subprocess.run(["git", *a], cwd=HERE, env=ENV, creationflags=NO_WINDOW, capture_output=True, text=True)
     if any((HERE / ".git" / d).exists() for d in ("rebase-merge", "rebase-apply")):
-        if git("rebase", "--abort").returncode != 0:
-            for d in ("rebase-merge", "rebase-apply"):
-                shutil.rmtree(HERE / ".git" / d, ignore_errors=True)
+        git("rebase", "--abort")
+        clear_rebase()
         log("dropped a rebase left half way")
         git("fetch", "-q")
         mine = git("log", "--format=%s", "origin/main..HEAD").stdout.split("\n")
@@ -94,6 +117,8 @@ def main() -> None:
         run("commit", ["git", "commit", "-q", "-m", f"Daily data update {datetime.now():%Y-%m-%d %H:%M}"])
         # the cloud may have pushed meanwhile: where both changed the same file (the built page, injuries), this run's
         # version wins, since it was pulled and built just now (-X theirs keeps the commit being replayed = ours)
+        if clear_rebase():  # one may have appeared during the run (OneDrive brings a deleted folder back)
+            log("removed a leftover rebase folder before the sync")
         run("sync", ["git", "pull", "-q", "--rebase", "-X", "theirs", "--autostash"])
         run("push", ["git", "push", "-q"])
         log("pushed")
