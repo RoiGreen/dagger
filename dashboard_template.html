@@ -3297,8 +3297,8 @@ let boxTimer = null;
 const sideTag = (t) => `${teamLogo(t)}${esc(t)}`;
 // Coming game: each team's leader in every category, injured players flagged, and the injury report
 function previewTeam(team) {
-  // Players ruled OUT are skipped: the leader shown is the next one who can play (GTD stays, with its badge)
-  const roster = players.filter((p) => p.team26 === team && p.has && p.L && !(p.hurt && p.hurt.s === "OUT"));
+  // Players ruled OUT (also for the season) are skipped: the leader shown is the next one who can play (GTD stays, with its badge)
+  const roster = players.filter((p) => p.team26 === team && p.has && p.L && !IL_OUT.has(p.hurt?.s) && !seasonOut(p));
   const cats = [
     { l: "PTS", v: (p) => p.L.g.PTS, f: fmt1 }, { l: "REB", v: (p) => p.L.g.REB, f: fmt1 }, { l: "AST", v: (p) => p.L.g.AST, f: fmt1 },
     { l: "STL", v: (p) => p.L.g.STL, f: fmt1 }, { l: "BLK", v: (p) => p.L.g.BLK, f: fmt1 }, { l: "3PM", v: (p) => p.L.g.FG3M, f: fmt1 },
@@ -3311,7 +3311,8 @@ function previewTeam(team) {
   });
 }
 function injuryList(team) {
-  const hurt = players.filter((p) => p.team26 === team && p.hurt).sort((a, b) => (a.hurt.s === "OUT" ? 0 : 1) - (b.hurt.s === "OUT" ? 0 : 1));
+  // players out for the season are left off the game card
+  const hurt = players.filter((p) => p.team26 === team && p.hurt && !seasonOut(p)).sort((a, b) => (a.hurt.s === "OUT" ? 0 : 1) - (b.hurt.s === "OUT" ? 0 : 1));
   return hurt.length ? hurt.map((p) => `<li>${injuryPill(p)}<span class="pn">${esc(p.name)}</span><span class="why">${esc(injuryHe(p.hurt.inj) || "")}</span></li>`).join("")
     : `<li class="none">אין פצועים</li>`;
 }
