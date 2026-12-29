@@ -6164,6 +6164,20 @@ function pickupFrom() {
 // ranked by how much he raises the chance to win the week. Good players are protected from release:
 // only someone whose season value is close to the newcomer's, or below the league's rostered level, can go.
 // forceDrop: the player I want to release; then every pickup is tried in his place, by the chance to win
+// A pickup worth recommending is in the rotation: of his team's last 10 games he played 6 or more (or all of the last 3,
+// back from an injury), with 15+ minutes a game in those he played. A bench player who comes on for a few minutes now
+// and then is left out (he can still be checked by name in the search). A starter back from an injury is not.
+function rotationPlayer(p) {
+  const rows = (p.recent || []).filter((r) => r[0] >= REG_START && r[0] <= LOG_END).sort((a, b) => (a[0] < b[0] ? 1 : -1)).slice(0, 10);
+  const on = (r) => r.length > 5 && r[5] > 0, played = rows.filter(on);
+  const mins = played.length ? played.reduce((a, r) => a + r[5], 0) / played.length : 0;
+  // a starter who missed games hurt (25+ minutes when he plays, or a regular of last season) stays in
+  const prev = [2025, 2024].map((y) => p.seasons?.[y]).find((x) => x && x.gp >= 20);
+  if (mins >= 25 || (p.hurt && prev && prev.s[ix.MIN] >= 25)) return true;
+  if (!played.length) return false;
+  if (played.length < 6 && !(rows.length >= 3 && rows.slice(0, 3).every(on))) return false;
+  return mins >= 15;
+}
 function bestMoves(me, opp, mineP, il, B, base, onlyId = null, forceDrop = null) {
   const from = pickupFrom();
   if (from > WEEK.to) return [];
@@ -6172,7 +6186,7 @@ function bestMoves(me, opp, mineP, il, B, base, onlyId = null, forceDrop = null)
   const gamesFrom = (p) => weekDays().filter((d) => d >= from).reduce((a, d) => { const gm = gameOn(p.team26, d); return a + (gm ? playChance(p, gm.g) : 0); }, 0);
   // a period picked: only free agents who played in it (2+ games), valued by their numbers there
   const inPer = (p) => MU_PER === "all" || (perLine(p)?.gp ?? 0) >= 2;
-  const cands = onlyId != null ? [] : free.filter(pickupOk).map((p) => ({ p, g: gamesFrom(p) })).filter((x) => x.g > 0 && inPer(x.p) && muModel(x.p) && ![...MU_NODAYS].some((d) => d >= from && gameOn(x.p.team26, d)));
+  const cands = onlyId != null ? [] : free.filter(pickupOk).map((p) => ({ p, g: gamesFrom(p) })).filter((x) => x.g > 0 && inPer(x.p) && rotationPlayer(x.p) && muModel(x.p) && ![...MU_NODAYS].some((d) => d >= from && gameOn(x.p.team26, d)));
   // "לחזק": the players strongest in the categories picked (in the period picked), whatever they add to the odds
   for (const k of [...MU_FOCUS]) if (st.punts.has(k) || !CATS.some((c) => c.k === k)) MU_FOCUS.delete(k);  // punted since, or no longer a category
   const F = onlyId == null && MU_FOCUS.size ? focusScores(cands.map((x) => x.p)) : null;
