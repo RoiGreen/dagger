@@ -6045,7 +6045,12 @@ function planWeek(roster, il, team, swap = null) {
         const ch = MU.pre ? preChance(p, wk0, gm.g) : playChance(p, gm.g);
         if (ch <= 0) { T.cell.set(`${p.id}|${d}`, { gm, out: true }); continue; }
         const v = muVal(p, oppFactor(p.team26, gm.opp));
-        cands.push({ p, v: ch < 1 ? (v > 0 ? v * 0.6 : v - 0.5) : v, gm, ch });  // a doubtful player ranks lower
+        // A game-time decision in the lineup: probable (75%) and questionable / GTD (50%) start like a healthy player
+        // until the report says otherwise; doubtful (25%) sits. Their numbers still count by the chance he plays.
+        // A player in and out of the rotation (no injury) still ranks lower.
+        const lvl = p.hurt && !(p.hurt.ret && new Date(p.hurt.ret) <= gm.g.t) ? p.hurt.s : null;
+        const gtd = lvl && lvl in PLAY_ODDS && PLAY_ODDS[lvl] > 0;
+        cands.push({ p, v: ch < 1 && !gtd ? (v > 0 ? v * 0.6 : v - 0.5) : v, gm, ch, sit: lvl === "DOUBTFUL" });
       }
     }
     // my own lineup: a player set "on" is placed first, one set "off" stays on the bench (my team only)
@@ -6056,7 +6061,10 @@ function planWeek(roster, il, team, swap = null) {
     const fixed = daySet ? Object.fromEntries(who.filter((p) => daySet[p.id]).map((p) => [p.id, daySet[p.id]])) : {};
     for (const [id, sl] of Object.entries(fixed)) if (sl === "BN" && !mineDay[id]) mineDay[id] = "off";  // BN: never in the lineup
     const benchLock = cands.filter((c) => mineDay[c.p.id] === "off");
-    const pool = cands.filter((c) => mineDay[c.p.id] !== "off").map((c) => (mineDay[c.p.id] === "on" ? { ...c, v: 1e6 + c.v } : c));
+    // a doubtful player sits, unless he was put in the lineup by hand (here, or in the lineup read from the league)
+    const sits = cands.filter((c) => c.sit && mineDay[c.p.id] !== "on" && mineDay[c.p.id] !== "off" && !(fixed[c.p.id] && fixed[c.p.id] !== "BN"));
+    for (const c of sits) T.cell.set(`${c.p.id}|${d}`, { gm: c.gm, slot: null, ch: c.ch, lock: null });
+    const pool = cands.filter((c) => mineDay[c.p.id] !== "off" && !sits.includes(c)).map((c) => (mineDay[c.p.id] === "on" ? { ...c, v: 1e6 + c.v } : c));
     const slot = lineupFor(pool, fixed);
     for (const c of benchLock) T.cell.set(`${c.p.id}|${d}`, { gm: c.gm, r: c.r, slot: null, ch: c.ch, lock: "off" });
     if (!(d <= LOG_END && !MU.pre)) T.gamesAll += lineupFor(all).size;  // GTD / OUT count as a game here
