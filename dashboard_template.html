@@ -2939,7 +2939,8 @@ function syncCatFilters(force) {
   });
 }
 
-// Injury badge from ESPN's list: OUT filled; GTD (game-time decision) outlined with the usual 50%.
+// Injury badge from ESPN's list: OUT filled; a game-time decision outlined with its level (from the report's words:
+// probable, questionable, doubtful; GTD 50% when the words say none).
 // Official game-day statuses (from the season's injury report) use the league's customary odds.
 const INJ_LOOK = {
   OUT: { cls: "out", text: "OUT" }, OFS: { cls: "out", text: "OUT לעונה" },
@@ -5640,8 +5641,10 @@ function playChance(p, g) {
   const rot = rotChance(p);
   if (!p.hurt) return rot;
   if (p.hurt.ret && new Date(p.hurt.ret) <= g.t) return rot;
-  return p.hurt.s === "OUT" ? 0 : 0.5 * rot;
+  // out: no game; a game-time decision by the report's words (probable 75%, questionable / GTD 50%, doubtful 25%)
+  return (PLAY_ODDS[p.hurt.s] ?? 0.5) * rot;
 }
+const PLAY_ODDS = { OUT: 0, OFS: 0, PROBABLE: 0.75, GTD: 0.5, QUESTIONABLE: 0.5, DOUBTFUL: 0.25 };
 // Out of the rotation: a player who sat his team's last 3 regular-season games plays as often as he played its last 10
 // (none of them: no games at all). A player on the injury report, or a regular of last season (20+ games, 20+ minutes),
 // is taken to have sat them hurt.
@@ -5686,7 +5689,7 @@ const LINEUP = [["PG", ["PG"]], ["SG", ["SG"]], ["G", ["PG", "SG"]], ["SF", ["SF
   ["C", ["C"]], ["UTIL", null], ["UTIL", null], ["UTIL", null]];
 // Two kinds of injured-list spots, each with its own count (league settings):
 // IL takes only players listed OUT; IL+ takes them too, and players who may still play: GTD / Q (50%) and Doubtful (25%)
-const IL_OUT = new Set(["OUT", "OFS"]), IL_PLUS = new Set(["GTD", "QUESTIONABLE", "DOUBTFUL"]);
+const IL_OUT = new Set(["OUT", "OFS"]), IL_PLUS = new Set(["GTD", "PROBABLE", "QUESTIONABLE", "DOUBTFUL"]);
 // out for the season: listed so ("OUT לעונה"), or out with a return date after the last regular-season game. Never
 // recommended (pickups, the draft room, trade suggestions)
 // (a declaration, worked out on first use: the draft room can ask before this line has run)

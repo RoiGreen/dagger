@@ -548,6 +548,13 @@ def attach_injuries(players: list[dict]) -> None:
         clean = lambda v: None if pd.isna(v) else str(v)
         p["hurt"] = {"s": clean(r["FANTASY_STATUS"]) or ("OUT" if r["STATUS"] == "Out" else "GTD"),
                      "inj": clean(r["INJURY"]), "ret": clean(r["RETURN_DATE"]), "note": clean(r["COMMENT"])}
+        # a game-time decision gets its level from the report's words: probable 75%, questionable 50%, doubtful 25%
+        note = (p["hurt"]["note"] or "").lower()
+        if p["hurt"]["s"] == "GTD":
+            for word, level in (("doubtful", "DOUBTFUL"), ("probable", "PROBABLE"), ("questionable", "QUESTIONABLE")):
+                if word in note:
+                    p["hurt"]["s"] = level
+                    break
     if missing:
         print(f"Injuries not matched to a player ({len(missing)}): {', '.join(missing[:12])}")
 
