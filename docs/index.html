@@ -5961,7 +5961,9 @@ function muParse(text) {
   const head = [];
   let i = h;
   while (i < cells.length && COLS.test(cells[i])) head.push(cells[i++]);
-  const num = (x) => /^(\d+(\.\d+)?|\.\d+|\d+\/\d+)$/.test(x);
+  // a dash is a cell too: no attempts yet ("-", "-/-", "--", "—"). Skipping it would move every later column one place
+  const dash = (x) => /^[-–—]+(\/[-–—]+)?$/.test(x);
+  const num = (x) => /^(\d+(\.\d+)?|\.\d+|\d+\/\d+)$/.test(x) || dash(x);
   const out = {};
   let name = null, vals = [];
   for (; i < cells.length; i++) {
@@ -5973,7 +5975,9 @@ function muParse(text) {
     if (vals.length < head.length) continue;
     const row = {};
     head.forEach((k, j) => {
-      const v = vals[j], pair = v.match(/^(\d+)\/(\d+)$/);
+      const v = dash(vals[j]) ? (/^(FGM|FTM)\/A$/.test(k) ? "0/0" : /%$/.test(k) ? null : "0") : vals[j];
+      if (v == null) return;  // a percentage with no attempts: it follows from made / attempted
+      const pair = v.match(/^(\d+)\/(\d+)$/);
       if (k === "FGM/A" && pair) { row.FGM = +pair[1]; row.FGA = +pair[2]; }
       else if (k === "FTM/A" && pair) { row.FTM = +pair[1]; row.FTA = +pair[2]; }
       else if (k === "3PTM" || k === "3PM") row.FG3M = +v;
