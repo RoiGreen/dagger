@@ -5954,20 +5954,23 @@ function muParse(text) {
   // the cells come one per line or several on a line split by tabs (as the browser copies the table): read them as one
   // run of cells. The table starts at its header (PTS ... TOV); each team is its name, then one cell per column
   const cells = [];
-  for (const l of text.split(/\r?\n/)) for (const x of l.split("\t")) { const v = x.trim(); if (v) cells.push(v); }
+  // An empty cell is kept: the league leaves FTM/A and FT% blank for a team with no attempts yet, and dropping it would
+  // move every later column one place. It counts only inside a team's row (see below); elsewhere it is ignored.
+  for (const l of text.split(/\r?\n/)) for (const x of l.split("\t")) cells.push(x.trim());
   const COLS = /^(PTS|FGM\/A|FG%|FTM\/A|FT%|3PTM|3PM|REB|AST|STL|BLK|TOV)$/;
   const h = cells.findIndex((x, i) => x === "PTS" && cells.slice(i, i + 14).includes("REB") && cells.slice(i, i + 14).includes("TOV"));
   if (h < 0) return null;
   const head = [];
   let i = h;
-  while (i < cells.length && COLS.test(cells[i])) head.push(cells[i++]);
+  for (; i < cells.length && (cells[i] === "" || COLS.test(cells[i])); i++) if (cells[i]) head.push(cells[i]);
   // a dash is a cell too: no attempts yet ("-", "-/-", "--", "—"). Skipping it would move every later column one place
-  const dash = (x) => /^[-–—]+(\/[-–—]+)?$/.test(x);
+  const dash = (x) => x === "" || /^[-–—]+(\/[-–—]+)?$/.test(x);
   const num = (x) => /^(\d+(\.\d+)?|\.\d+|\d+\/\d+)$/.test(x) || dash(x);
   const out = {};
   let name = null, vals = [];
   for (; i < cells.length; i++) {
     const x = cells[i];
+    if (x === "") { if (name && vals.length) vals.push(x); continue; }  // a blank cell inside a row: no attempts
     if (x === "PTS" || /^(תחזית|projection)$/i.test(x)) break;  // the next table (the projection)
     if (!num(x)) { if (!vals.length) name = x; continue; }  // a team name (written twice), or the score column's title
     if (!name) continue;  // the score after a team's row
