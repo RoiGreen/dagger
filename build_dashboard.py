@@ -534,18 +534,27 @@ def attach_positions(players: list[dict]) -> None:
           f"from the NBA position for {len(fallback)}: {', '.join(fallback[:12])}")
 
 
-def attach_injuries(players: list[dict]) -> None:
+def attach_injuries(players: list[dict], roster: pd.DataFrame) -> None:
     """Mark every player on ESPN's injury list (matched by name) with his status for the badge."""
     if not INJURIES_CSV.exists():
         return
     by_name = {name_key(p["name"]): p for p in players}
     missing = []
+    # ESPN's list names each player's team. After a trade ESPN moves him at once, while the NBA's roster index can take
+    # a day or more: his team here follows ESPN then (his games, schedule and opponents go with it)
+    full = (roster["TEAM_CITY"] + " " + roster["TEAM_NAME"]).dropna()
+    abbr = dict(zip(full, roster.loc[full.index, "TEAM_ABBREVIATION"]))
+    moved = []
     for _, r in pd.read_csv(INJURIES_CSV).iterrows():
         p = by_name.get(name_key(r["PLAYER_NAME"]))
         if p is None:
             missing.append(r["PLAYER_NAME"])
             continue
         clean = lambda v: None if pd.isna(v) else str(v)
+        t = abbr.get(clean(r["TEAM"]) or "")
+        if t and p.get("team26") and t != p["team26"]:
+            moved.append(f"{p['name']} {p['team26']}->{t}")
+            p["team26"] = t
         p["hurt"] = {"s": clean(r["FANTASY_STATUS"]) or ("OUT" if r["STATUS"] == "Out" else "GTD"),
                      "inj": clean(r["INJURY"]), "ret": clean(r["RETURN_DATE"]), "note": clean(r["COMMENT"])}
         # a game-time decision gets its level from the report's words: probable 75%, questionable 50%, doubtful 25%
@@ -555,6 +564,8 @@ def attach_injuries(players: list[dict]) -> None:
                 if word in note:
                     p["hurt"]["s"] = level
                     break
+    if moved:
+        print(f"Team from ESPN's injury list (a trade the NBA roster does not have yet): {', '.join(moved)}")
     if missing:
         print(f"Injuries not matched to a player ({len(missing)}): {', '.join(missing[:12])}")
 
@@ -624,7 +635,7 @@ def main() -> None:
     players = [p for p in players if p.get("team26") or p.get("rookie")]
     print(f"Left out {len(free_agents)} free agents")
     attach_positions(players)
-    attach_injuries(players)
+    attach_injuries(players, roster)
     attach_vs(players)
     attach_recent(players)
     form_end = attach_form(players)
