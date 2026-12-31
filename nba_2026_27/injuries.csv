@@ -4,7 +4,7 @@ Aaron Wiggins,Atlanta Hawks,Out,OUT,Achilles Tendinitis,2027-01-07,"Wiggins (lef
 Jalen Johnson,Atlanta Hawks,Out,OUT,Ankle Sprain,2027-01-07,"Johnson (ankle) has progressed to on-court activities and he'll be re-evaluated in 7-10 days, Brad Rowland of the Locked On Podcast Network reports.",2026-12-28T23:10Z
 Asa Newell,Atlanta Hawks,Out,OUT,Toe,2027-03-17,"Newell underwent surgery Tuesday for a plantar plate tear in his left great toe, and he will be re-evaluated in approximately four months, Brad Rowland of the Locked On Podcast Network reports.",2026-11-17T21:16Z
 Henri Veesaar,Atlanta Hawks,Out,OFS,Knee,2027-07-01,"Veesaar was diagnosed with a torn right ACL and is expected to miss the 2026-27 season, the Hawks announced Monday.",2026-09-21T19:50Z
-Devin Carter,Boston Celtics,Out,OUT,Wrist Sprain,2027-01-01,"Carter (right wrist sprain) is out for Wednesday's game against Chicago, Taylor Snow of the Celtics' official site reports.",2026-12-30T18:08Z
+Devin Carter,Boston Celtics,Day-To-Day,GTD,Wrist Sprain,2027-01-01,"Carter (right wrist sprain) is out for Wednesday's game against Chicago, Taylor Snow of the Celtics' official site reports.",2026-12-31T03:59Z
 Nolan Traore,Brooklyn Nets,Out,OUT,Hamstring Strain,2027-01-27,"Traore will be re-evaluated in approximately 8-10 weeks due to a right hamstring strain, Michael Scotto of HoopsHype.com reports.",2026-11-23T15:22Z
 Kon Knueppel,Charlotte Hornets,Out,OUT,Hamstring Strain,2027-01-07,"Knueppel (hamstring) is now practicing with the Hornets after progressing from individual activities, per Nick Carboni of WCNC Charlotte.",2026-12-29T19:33Z
 Coby White,Charlotte Hornets,Out,OUT,Groin Strain,2027-01-07,"White (groin strain) will be re-evaluated in two weeks, per Nick Carboni of WCNC Charlotte.",2026-12-29T19:29Z
@@ -60,8 +60,8 @@ Jonathan Kuminga,Minnesota Timberwolves,Out,OUT,Shoulder Sprain,2027-01-27,"Kumi
 Joan Beringer,Minnesota Timberwolves,Out,OUT,Knee Sprain,2027-01-05,Beringer (knee) has been ruled out for Monday's game at Denver.,2026-12-28T20:14Z
 Terrence Shannon Jr.,Minnesota Timberwolves,Out,OUT,Wrist Bruise,2027-01-05,"Shannon (wrist) remains out for Monday's game against Minnesota, per Vinny Benedetto of The Denver Gazette.",2026-12-28T20:11Z
 Anthony Edwards,Minnesota Timberwolves,Out,OUT,Knee Surgery,2027-01-18,"Edwards (knee) is aiming for a mid-to-late January return, Shams Charania of ESPN reports.",2026-12-24T19:06Z
-Michael Porter Jr.,New Orleans Pelicans,Out,OUT,Illness,2026-12-31,Porter (illness) has been ruled out for Wednesday's game against the Pistons.,2026-12-30T22:08Z
-Saddiq Bey,New Orleans Pelicans,Out,OUT,Illness,2026-12-31,Bey (illness) has been ruled out for Wednesday's game against Detroit.,2026-12-30T17:12Z
+Michael Porter Jr.,New Orleans Pelicans,Day-To-Day,GTD,Illness,2026-12-31,Porter (illness) has been ruled out for Wednesday's game against the Pistons.,2026-12-31T04:02Z
+Saddiq Bey,New Orleans Pelicans,Day-To-Day,GTD,Illness,2026-12-31,Bey (illness) has been ruled out for Wednesday's game against Detroit.,2026-12-31T04:02Z
 Miles McBride,New York Knicks,Out,OUT,Groin,2027-01-09,"McBride (groin) will not travel with the Knicks for the entirety of an upcoming six-game road trip, Stefan Bondy of The New York Post reports.",2026-12-31T01:18Z
 Mohamed Diawara,New York Knicks,Out,OUT,Calf Strain,2027-01-06,Diawara (calf) has been ruled out for Wednesday's game against the Jazz.,2026-12-30T23:20Z
 Tyler Nickel,New York Knicks,Day-To-Day,GTD,Hamstring,2027-01-01,"Nickel recorded 11 points (3-11 FG, 1-9 3Pt, 4-5 FT), two rebounds and two steals in 21 minutes during Tuesday's 148-98 preseason loss to the Raptors.",2026-12-28T16:36Z
@@ -76,6 +76,7 @@ Jonathan Isaac,Orlando Magic,Out,OUT,Knee,2027-01-05,Isaac (knee) is out for Tue
 Paolo Banchero,Orlando Magic,Out,OUT,Ankle Sprain,2027-01-05,Banchero (ankle) has been ruled out for Tuesday's game at Charlotte.,2026-12-28T19:21Z
 Goga Bitadze,Orlando Magic,Out,OFS,Pectoral Ruptured,2027-10-01,"Bitadze was diagnosed with a ruptured left pectoral tendon and will miss the remainder of the 2026-27 campaign, Jason Beede of the Orlando Sentinel reports.",2026-12-20T20:01Z
 Izaiyah Nelson,Orlando Magic,Out,OUT,Ankle Surgery,2027-01-05,"Nelson recently underwent a second surgery on his left ankle and is without a timetable for a return, Jason Beede of the Orlando Sentinel reports.",2026-12-11T04:48Z
+VJ Edgecombe,Philadelphia 76ers,Day-To-Day,GTD,Head,2026-12-30,"Edgecombe exited Wednesday's game against the Suns after landing on his head in the fourth quarter, per the broadcast.",2026-12-31T04:29Z
 Joel Embiid,Philadelphia 76ers,Out,OUT,Ankle,2027-01-01,"Embiid (ankle) is out for Wednesday's game against Phoenix, Kris Rhim of ESPN.com reports.",2026-12-30T20:06Z
 LeBron James,Philadelphia 76ers,Out,OUT,Back,2027-01-01,"James (back) is out for Wednesday's game against the Suns, Noah Levick of NBC Sports Philadelphia reports.",2026-12-30T20:04Z
 Ariel Hukporti,Philadelphia 76ers,Out,OFS,Achilles Surgery,2027-10-01,"Hukporti has sustained a season-ending ruptured right Achilles tendon, per Shams Charania of ESPN.",2026-10-06T19:17Z
@@ -94,7 +95,7 @@ Jayden Quaintance,San Antonio Spurs,Out,OUT,Knee Surgery,2027-01-07,Quaintance (
 Keldon Johnson,San Antonio Spurs,Out,OUT,Hamstring Strain,2027-01-06,Johnson (hamstring) won't play Thursday against the Hornets.,2026-12-30T23:23Z
 Maliq Brown,San Antonio Spurs,Day-To-Day,GTD,Lower Leg,2026-12-31,"Brown (back) scored eight points (3-3 FG, 2-2 3Pt) and added a rebound across 10 minutes off the bench in Saturday's 102-98 preseason loss to the Suns.",2026-12-22T16:11Z
 De'Aaron Fox,San Antonio Spurs,Out,OUT,Hamstring Strain,2027-01-06,"Fox is expected to miss several weeks due to a right hamstring strain, Shams Charania of ESPN reports.",2026-12-14T17:28Z
-Immanuel Quickley,Toronto Raptors,Out,OUT,Finger,2027-01-01,"Quickley (finger) is out for Wednesday's game against the Wizards, Josh Lewenberg of TSN.ca reports.",2026-12-30T23:04Z
+Immanuel Quickley,Toronto Raptors,Day-To-Day,GTD,Finger,2027-01-01,"Quickley (finger) is out for Wednesday's game against the Wizards, Josh Lewenberg of TSN.ca reports.",2026-12-31T04:00Z
 Scottie Barnes,Toronto Raptors,Out,OUT,Knee,2027-01-05,"Barnes (right knee strain) has resumed on-court activities as part of his return-to-play progression and will be re-evaluated in one week, per Marc J. Spears of ESPN.com.",2026-12-28T19:09Z
 Trayce Jackson-Davis,Toronto Raptors,Out,OUT,Ankle Sprain,2027-01-05,"Jackson-Davis (ankle) has been ruled out for Monday's game against New Orleans, Vivek Jacob of the Raptors' official site reports.",2026-12-27T21:19Z
 Kawhi Leonard,Toronto Raptors,Out,OUT,Knee Surgery,2027-02-26,"Leonard (knee) will be sidelined until at least the All-Star break after undergoing arthroscopic surgery to address swelling, NBA reporter Marc Stein reports.",2026-12-17T19:26Z
@@ -102,9 +103,9 @@ Jaxson Hayes,Utah Jazz,Out,OUT,Knee Tendinitis,2027-01-01,Hayes (knee) has been 
 Jusuf Nurkic,Utah Jazz,Out,OUT,Foot,2027-01-01,Nurkic (foot) has been ruled out for Wednesday's game against the Knicks.,2026-12-30T00:05Z
 Josh Green,Utah Jazz,Out,OUT,Ankle Sprain,2027-01-04,Green (ankle) was cleared to return to practice Saturday.,2026-12-26T20:08Z
 Darryn Peterson,Utah Jazz,Out,OUT,Groin Strain,2027-01-04,Peterson (adductor) will be re-evaluated in one week.,2026-12-26T20:06Z
+Will Riley,Washington Wizards,Day-To-Day,GTD,Head,2027-01-01,Riley (migraine) has been ruled out for Wednesday's game at Toronto.,2026-12-31T04:01Z
 Draymond Green,Washington Wizards,Out,OUT,Not Injury Related,2027-01-05,"Green was traded to the Wizards on Tuesday as part of a deal that sends Anthony Davis to the Warriors, per Shams Charania of ESPN.",2026-12-30T19:12Z
-Will Riley,Washington Wizards,Out,OUT,Head,2027-01-01,Riley (migraine) has been ruled out for Wednesday's game at Toronto.,2026-12-30T17:53Z
-Kyshawn George,Washington Wizards,Out,OUT,Groin Soreness,2027-01-01,George (groin) has been ruled out for Wednesday's game against Toronto.,2026-12-30T17:50Z
+Kyshawn George,Washington Wizards,Out,GTD,Groin Soreness,2027-01-01,George (groin) has been ruled out for Wednesday's game against Toronto.,2026-12-30T17:50Z
 Felix Okpara,Washington Wizards,Day-To-Day,GTD,Foot,2026-12-30,Okpara (illness) is available for Friday's game against Toronto.,2026-12-30T16:00Z
 Kristaps Porzingis,Washington Wizards,Out,OUT,Illness,2027-01-15,"Porzingis (illness) was traded to the Wizards as part of Washington's deal with the Warriors centered around Anthony Davis, per Josh Robbins of The Athletic.",2026-12-29T18:50Z
 Moses Moody,Washington Wizards,Out,OUT,Knee Surgery,2027-01-15,"Moody was traded by the Warriors to Washington as part of the deal for Anthony Davis, per Brett Siegel of ClutchPoints.com.",2026-12-29T18:35Z
